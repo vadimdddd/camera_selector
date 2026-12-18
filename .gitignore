@@ -1,0 +1,10 @@
+# Generated files and local caches for camera_selector.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+recommendation_plots.png
+camera_recommendation.pdf
+camera_recommendation.csv
+comparison.csv

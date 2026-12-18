@@ -1,0 +1,5 @@
+# Runtime dependencies for camera_selector.
+fpdf2
+gradio
+matplotlib
+numpy

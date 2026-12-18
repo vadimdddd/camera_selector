@@ -1,0 +1,3 @@
+# Test dependencies for camera_selector.
+-r requirements.txt
+pytest

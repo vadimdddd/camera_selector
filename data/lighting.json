@@ -1,0 +1,170 @@
+[
+  {
+    "model": "LDR2-74-W",
+    "vendor": "CCS",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 3.6,
+    "price_usd": 250,
+    "notes": "74 мм. Мелкие детали."
+  },
+  {
+    "model": "LDR2-100-W",
+    "vendor": "CCS",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 5.0,
+    "price_usd": 320,
+    "notes": "100 мм. Стандарт."
+  },
+  {
+    "model": "LDR2-150-W",
+    "vendor": "CCS",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 9.0,
+    "price_usd": 500,
+    "notes": "150 мм. Крупные детали."
+  },
+  {
+    "model": "LDR2-200-W",
+    "vendor": "CCS",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 15.0,
+    "price_usd": 750,
+    "notes": "200 мм."
+  },
+  {
+    "model": "DRL-100-W",
+    "vendor": "CCS",
+    "lighting_type": "Диффузный купол",
+    "power_w": 8.0,
+    "price_usd": 600,
+    "notes": "Блики 100 мм."
+  },
+  {
+    "model": "DRL-150-W",
+    "vendor": "CCS",
+    "lighting_type": "Диффузный купол",
+    "power_w": 12.0,
+    "price_usd": 850,
+    "notes": "Крупные зеркала."
+  },
+  {
+    "model": "DRL-200-W",
+    "vendor": "CCS",
+    "lighting_type": "Диффузный купол",
+    "power_w": 18.0,
+    "price_usd": 1100,
+    "notes": "Очень крупные зеркала."
+  },
+  {
+    "model": "LFL-100-W",
+    "vendor": "CCS",
+    "lighting_type": "Тёмное поле (низкоугловое)",
+    "power_w": 6.0,
+    "price_usd": 450,
+    "notes": "Царапины 100 мм."
+  },
+  {
+    "model": "LFL-150-W",
+    "vendor": "CCS",
+    "lighting_type": "Тёмное поле (низкоугловое)",
+    "power_w": 9.0,
+    "price_usd": 600,
+    "notes": "Царапины 150 мм."
+  },
+  {
+    "model": "BLP-100-W",
+    "vendor": "CCS",
+    "lighting_type": "Контровое (backlight)",
+    "power_w": 10.0,
+    "price_usd": 550,
+    "notes": "Силуэт 100 мм."
+  },
+  {
+    "model": "BLP-200-W",
+    "vendor": "CCS",
+    "lighting_type": "Контровое (backlight)",
+    "power_w": 18.0,
+    "price_usd": 900,
+    "notes": "Силуэт 200 мм."
+  },
+  {
+    "model": "CXL-100-W",
+    "vendor": "CCS",
+    "lighting_type": "Коаксиальное или диффузный купол",
+    "power_w": 5.0,
+    "price_usd": 500,
+    "notes": "Зеркала 100 мм."
+  },
+  {
+    "model": "CXL-150-W",
+    "vendor": "CCS",
+    "lighting_type": "Коаксиальное или диффузный купол",
+    "power_w": 8.0,
+    "price_usd": 750,
+    "notes": "Зеркала 150 мм."
+  },
+  {
+    "model": "RL-100",
+    "vendor": "Advanced Illumination",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 6.0,
+    "price_usd": 280,
+    "notes": "Общий контроль."
+  },
+  {
+    "model": "DL-100",
+    "vendor": "Advanced Illumination",
+    "lighting_type": "Диффузный купол",
+    "power_w": 10.0,
+    "price_usd": 700,
+    "notes": "Блики."
+  },
+  {
+    "model": "LF-100",
+    "vendor": "Advanced Illumination",
+    "lighting_type": "Тёмное поле (низкоугловое)",
+    "power_w": 7.0,
+    "price_usd": 500,
+    "notes": "Царапины."
+  },
+  {
+    "model": "BL-100",
+    "vendor": "Advanced Illumination",
+    "lighting_type": "Контровое (backlight)",
+    "power_w": 12.0,
+    "price_usd": 650,
+    "notes": "Силуэт."
+  },
+  {
+    "model": "SVL-RL-100",
+    "vendor": "Smart Vision Lights",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 4.5,
+    "price_usd": 180,
+    "notes": "Самый дешёвый."
+  },
+  {
+    "model": "SVL-DL-100",
+    "vendor": "Smart Vision Lights",
+    "lighting_type": "Диффузный купол",
+    "power_w": 8.5,
+    "price_usd": 500,
+    "notes": "Блики."
+  },
+  {
+    "model": "SVL-LF-100",
+    "vendor": "Smart Vision Lights",
+    "lighting_type": "Тёмное поле (низкоугловое)",
+    "power_w": 5.5,
+    "price_usd": 380,
+    "notes": "Царапины."
+  },
+  {
+    "model": "SVL-BL-100",
+    "vendor": "Smart Vision Lights",
+    "lighting_type": "Контровое (backlight)",
+    "power_w": 9.0,
+    "price_usd": 450,
+    "notes": "Силуэт."
+  }
+]

@@ -1,0 +1,371 @@
+[
+  {
+    "model": "Computar M0414-MP2",
+    "focal_length_mm": 4,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "1/2\"",
+    "price_usd": 220,
+    "notes": "Сверхширокоугольный 4 мм."
+  },
+  {
+    "model": "Computar M0614-MP2",
+    "focal_length_mm": 6,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "1/2\"",
+    "price_usd": 200,
+    "notes": "Широкоугольный 6 мм."
+  },
+  {
+    "model": "Computar M0814-MP2",
+    "focal_length_mm": 8,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 150,
+    "notes": "Стандарт 8 мм."
+  },
+  {
+    "model": "Computar M1214-MP2",
+    "focal_length_mm": 12,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 160,
+    "notes": "Стандарт 12 мм."
+  },
+  {
+    "model": "Computar M1614-MP2",
+    "focal_length_mm": 16,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 170,
+    "notes": "Стандарт 16 мм."
+  },
+  {
+    "model": "Computar M2514-MP2",
+    "focal_length_mm": 25,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 180,
+    "notes": "25 мм."
+  },
+  {
+    "model": "Computar M3514-MP2",
+    "focal_length_mm": 35,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 200,
+    "notes": "35 мм."
+  },
+  {
+    "model": "Computar M5028-MP2",
+    "focal_length_mm": 50,
+    "max_aperture": 2.8,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 220,
+    "notes": "50 мм."
+  },
+  {
+    "model": "Computar M7528-MP2",
+    "focal_length_mm": 75,
+    "max_aperture": 2.8,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 280,
+    "notes": "75 мм."
+  },
+  {
+    "model": "Computar M0824-MPW2",
+    "focal_length_mm": 8,
+    "max_aperture": 2.4,
+    "mount": "C",
+    "sensor_coverage": "1\"",
+    "price_usd": 300,
+    "notes": "8 мм для 1\"."
+  },
+  {
+    "model": "Computar M1224-MPW2",
+    "focal_length_mm": 12,
+    "max_aperture": 2.4,
+    "mount": "C",
+    "sensor_coverage": "1\"",
+    "price_usd": 320,
+    "notes": "12 мм для 1\"."
+  },
+  {
+    "model": "Computar M1624-MPW2",
+    "focal_length_mm": 16,
+    "max_aperture": 2.4,
+    "mount": "C",
+    "sensor_coverage": "1\"",
+    "price_usd": 350,
+    "notes": "16 мм для 1\"."
+  },
+  {
+    "model": "Computar M2528-MPW2",
+    "focal_length_mm": 25,
+    "max_aperture": 2.8,
+    "mount": "C",
+    "sensor_coverage": "1\"",
+    "price_usd": 380,
+    "notes": "25 мм для 1\"."
+  },
+  {
+    "model": "Computar T0412CS",
+    "focal_length_mm": 4,
+    "max_aperture": 1.2,
+    "mount": "CS",
+    "sensor_coverage": "1/3\"",
+    "price_usd": 70,
+    "notes": "4 мм CS."
+  },
+  {
+    "model": "Computar T0614CS",
+    "focal_length_mm": 6,
+    "max_aperture": 1.4,
+    "mount": "CS",
+    "sensor_coverage": "1/3\"",
+    "price_usd": 75,
+    "notes": "6 мм CS."
+  },
+  {
+    "model": "Computar T0814CS",
+    "focal_length_mm": 8,
+    "max_aperture": 1.4,
+    "mount": "CS",
+    "sensor_coverage": "1/3\"",
+    "price_usd": 80,
+    "notes": "8 мм CS."
+  },
+  {
+    "model": "Computar T1214CS",
+    "focal_length_mm": 12,
+    "max_aperture": 1.4,
+    "mount": "CS",
+    "sensor_coverage": "1/3\"",
+    "price_usd": 90,
+    "notes": "12 мм CS."
+  },
+  {
+    "model": "Computar T1614CS",
+    "focal_length_mm": 16,
+    "max_aperture": 1.4,
+    "mount": "CS",
+    "sensor_coverage": "1/3\"",
+    "price_usd": 100,
+    "notes": "16 мм CS."
+  },
+  {
+    "model": "Kowa LM6HC",
+    "focal_length_mm": 6,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 350,
+    "notes": "6 мм."
+  },
+  {
+    "model": "Kowa LM8HC",
+    "focal_length_mm": 8,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 300,
+    "notes": "8 мм."
+  },
+  {
+    "model": "Kowa LM12HC",
+    "focal_length_mm": 12,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 320,
+    "notes": "12 мм."
+  },
+  {
+    "model": "Kowa LM16HC",
+    "focal_length_mm": 16,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 340,
+    "notes": "16 мм."
+  },
+  {
+    "model": "Kowa LM25HC",
+    "focal_length_mm": 25,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 360,
+    "notes": "25 мм."
+  },
+  {
+    "model": "Kowa LM35HC",
+    "focal_length_mm": 35,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 380,
+    "notes": "35 мм."
+  },
+  {
+    "model": "Kowa LM50HC",
+    "focal_length_mm": 50,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 420,
+    "notes": "50 мм."
+  },
+  {
+    "model": "Kowa LM75HC",
+    "focal_length_mm": 75,
+    "max_aperture": 1.8,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 480,
+    "notes": "75 мм."
+  },
+  {
+    "model": "Fujinon HF6XA-5M",
+    "focal_length_mm": 6,
+    "max_aperture": 1.6,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 400,
+    "notes": "6 мм 5 Мп."
+  },
+  {
+    "model": "Fujinon HF8XA-5M",
+    "focal_length_mm": 8,
+    "max_aperture": 1.6,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 350,
+    "notes": "8 мм 5 Мп."
+  },
+  {
+    "model": "Fujinon HF12XA-5M",
+    "focal_length_mm": 12,
+    "max_aperture": 1.6,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 380,
+    "notes": "12 мм 5 Мп."
+  },
+  {
+    "model": "Fujinon HF16XA-5M",
+    "focal_length_mm": 16,
+    "max_aperture": 1.6,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 400,
+    "notes": "16 мм 5 Мп."
+  },
+  {
+    "model": "Fujinon HF25XA-5M",
+    "focal_length_mm": 25,
+    "max_aperture": 1.6,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 450,
+    "notes": "25 мм 5 Мп."
+  },
+  {
+    "model": "Fujinon HF35XA-5M",
+    "focal_length_mm": 35,
+    "max_aperture": 1.6,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 500,
+    "notes": "35 мм 5 Мп."
+  },
+  {
+    "model": "Schneider Xenon-Diamond 8mm",
+    "focal_length_mm": 8,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 800,
+    "notes": "8 мм для 4/3\"."
+  },
+  {
+    "model": "Schneider Xenon-Diamond 12mm",
+    "focal_length_mm": 12,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 850,
+    "notes": "12 мм для 4/3\"."
+  },
+  {
+    "model": "Schneider Xenon-Diamond 16mm",
+    "focal_length_mm": 16,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 900,
+    "notes": "16 мм для 4/3\"."
+  },
+  {
+    "model": "Schneider Xenon-Diamond 25mm",
+    "focal_length_mm": 25,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 950,
+    "notes": "25 мм для 4/3\"."
+  },
+  {
+    "model": "Schneider Xenon-Diamond 35mm",
+    "focal_length_mm": 35,
+    "max_aperture": 1.4,
+    "mount": "C",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 1000,
+    "notes": "35 мм для 4/3\"."
+  },
+  {
+    "model": "Kowa LM12XC",
+    "focal_length_mm": 12,
+    "max_aperture": 1.8,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 450,
+    "notes": "12 мм M42."
+  },
+  {
+    "model": "Kowa LM16XC",
+    "focal_length_mm": 16,
+    "max_aperture": 1.8,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 480,
+    "notes": "16 мм M42."
+  },
+  {
+    "model": "Kowa LM25XC",
+    "focal_length_mm": 25,
+    "max_aperture": 1.8,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 520,
+    "notes": "25 мм M42."
+  },
+  {
+    "model": "Kowa LM35XC",
+    "focal_length_mm": 35,
+    "max_aperture": 1.8,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 580,
+    "notes": "35 мм M42."
+  }
+]

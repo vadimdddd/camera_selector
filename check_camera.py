@@ -186,7 +186,7 @@
 
 СТРУКТУРА КОДА
 --------------------------------------------------------------------------------
-  Раздел 1   Справочники (разрешения, сенсоры, свет, камеры, объективы, свет)
+  Раздел 1   Справочники (сенсоры, свет) и каталоги из data/*.json
   Раздел 2   Перечисления (DefectType, Material, Reflectivity, Contrast,
              BudgetLevel, LensMount, TaskType)
   Раздел 3   Структуры данных (CustomerRequirements, CameraVariant,
@@ -221,6 +221,7 @@
 """
 
 import math
+from pathlib import Path
 import csv
 import argparse
 import json
@@ -258,7 +259,7 @@ except ImportError:
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-# 1.1 СТАНДАРТНЫЕ РАЗРЕШЕНИЯ СЕНСОРОВ
+# 1.1 ТИПИЧНЫЕ РАЗРЕШЕНИЯ СЕНСОРОВ (справочно; отбор идёт по фактическим px)
 # ------------------------------------------------------------------------------
 STANDARD_RESOLUTIONS = [
     (640, 480), (720, 540), (800, 600), (816, 624),
@@ -279,7 +280,7 @@ STANDARD_RESOLUTIONS = [
 # ------------------------------------------------------------------------------
 SENSOR_WIDTH_MM = {
     '1/4"': 3.2, '1/3"': 4.8, '1/2.9"': 5.6, '1/2.5"': 5.8,
-    '1/2"': 6.4, '1/1.8"': 7.2, '1/1.7"': 7.6, '1/1.2"': 10.6,
+    '1/2.3"': 6.2, '1/2"': 6.4, '1/1.8"': 7.2, '1/1.7"': 7.6, '1/1.2"': 10.6,
     '2/3"': 8.8, '1"': 12.8, '1.1"': 14.1, '1.4"': 16.0,
     '4/3"': 17.3, 'APS-C': 23.6, 'Full Frame': 36.0,
     'Medium Format': 53.7, 'Line': 0.0,
@@ -350,1011 +351,32 @@ ALLOWED_VENDORS = {
 }
 
 # ------------------------------------------------------------------------------
-# 1.10 БАЗА ДАННЫХ КАМЕР
-# Формат: model, vendor, resolution, sensor_format, shutter, max_fps,
-#         interface, mount, price_usd, type, mono_color, pixel_size_um,
-#         poe_support, ip_rating, notes
+# 1.10 КАТАЛОГИ ОБОРУДОВАНИЯ (JSON рядом с модулем)
 # ------------------------------------------------------------------------------
-CAMERA_DATABASE = [
-    # ==========================================================================
-    # HIKROBOT
-    # ==========================================================================
-    {'model': 'MV-CA003-20GM', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 200,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 200,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': 'VGA @ 200 FPS.'},
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
-    {'model': 'MV-CA003-20UM', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 200,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 190,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 200 FPS. USB3.'},
 
-    {'model': 'MV-CA003-20UC', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 200,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 210,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 200 FPS, цветная.'},
+def _load_json(name):
+    """Читает каталог из data/."""
+    with open(DATA_DIR / name, encoding="utf-8") as fh:
+        return json.load(fh)
 
-    {'model': 'MV-CA013-20GM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 280,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS.'},
 
-    {'model': 'MV-CA013-20GC', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 320,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS, цветная.'},
+def _normalize_camera(cam):
+    item = dict(cam)
+    res = item.get("resolution")
+    if isinstance(res, list):
+        item["resolution"] = tuple(res)
+    return item
 
-    {'model': 'MV-CA013-20UM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 90,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 290,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 90 FPS. USB3.'},
-
-    {'model': 'MV-CA050-10GM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'MV-CA050-10GC', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS, цветная.'},
-
-    {'model': 'MV-CA050-20UM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 40,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 40 FPS. USB3.'},
-
-    {'model': 'MV-CA050-20UC', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 40,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 560,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 40 FPS, цветная.'},
-
-    {'model': 'MV-CA060-10GM', 'vendor': 'Hikrobot', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Rolling', 'max_fps': 30,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 30 FPS. Rolling.'},
-
-    {'model': 'MV-CA120-10GM', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 900,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS.'},
-
-    {'model': 'MV-CS003-10UM', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 360,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 300,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 6.9,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 360 FPS, Sony.'},
-
-    {'model': 'MV-CS003-10UC', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 360,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 310,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 6.9,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 360 FPS, цветная.'},
-
-    {'model': 'MV-CS004-10GM', 'vendor': 'Hikrobot', 'resolution': (720, 540),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 260,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 6.9,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '0.4 Мп @ 260 FPS, Sony.'},
-
-    {'model': 'MV-CS013-10GM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 88,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 88 FPS. Sony.'},
-
-    {'model': 'MV-CS013-10GC', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 88,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 400,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 88 FPS, цветная.'},
-
-    {'model': 'MV-CS013-10UM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 150,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 380,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 150 FPS. USB3.'},
-
-    {'model': 'MV-CS013-10UC', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 150,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 430,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 150 FPS, цветная.'},
-
-    {'model': 'MV-CS016-10GM', 'vendor': 'Hikrobot', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 80,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 380,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 80 FPS. Sony.'},
-
-    {'model': 'MV-CS016-10GC', 'vendor': 'Hikrobot', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 80,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 420,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 80 FPS, цветная.'},
-
-    {'model': 'MV-CS016-10UM', 'vendor': 'Hikrobot', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 160,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 420,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 160 FPS. USB3.'},
-
-    {'model': 'MV-CS020-10GM', 'vendor': 'Hikrobot', 'resolution': (1620, 1240),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 480,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 60 FPS. Sony.'},
-
-    {'model': 'MV-CS020-10UC', 'vendor': 'Hikrobot', 'resolution': (1620, 1240),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 460,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.5,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '2 Мп @ 60 FPS, цветная.'},
-
-    {'model': 'MV-CS050-10GM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 620,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS. Sony.'},
-
-    {'model': 'MV-CS050-10GC', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 680,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS, цветная.'},
-
-    {'model': 'MV-CS050-30UM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 720,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 60 FPS. USB3.'},
-
-    {'model': 'MV-CS050-30UC', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 800,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 60 FPS, цветная.'},
-
-    {'model': 'MV-CS060-10GM', 'vendor': 'Hikrobot', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 18,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 580,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 18 FPS.'},
-
-    {'model': 'MV-CS060-10GC', 'vendor': 'Hikrobot', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 18,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 640,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 18 FPS, цветная.'},
-
-    {'model': 'MV-CS080-10GM', 'vendor': 'Hikrobot', 'resolution': (2848, 2848),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 15,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 780,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.74,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '8 Мп @ 15 FPS.'},
-
-    {'model': 'MV-CS120-10GM', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 850,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS. Sony.'},
-
-    {'model': 'MV-CS120-10UC', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 10,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 980,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS, цветная.'},
-
-    {'model': 'MV-CS200-10GM', 'vendor': 'Hikrobot', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 5,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1250,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '20 Мп @ 5 FPS.'},
-
-    {'model': 'MV-CU003-10UM', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 260,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 180,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 260 FPS.'},
-
-    {'model': 'MV-CU003-10GM', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 260,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 160,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': 'VGA @ 260 FPS. Самый дешёвый.'},
-
-    {'model': 'MV-CU004-10UM', 'vendor': 'Hikrobot', 'resolution': (720, 540),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 250,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 190,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 6.9,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '0.4 Мп @ 250 FPS.'},
-
-    {'model': 'MV-CU013-10GM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 100,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 320,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 100 FPS.'},
-
-    {'model': 'MV-CU013-10GC', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 100,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 360,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 100 FPS, цветная.'},
-
-    {'model': 'MV-CU013-20UM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 160,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 260,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 160 FPS.'},
-
-    {'model': 'MV-CU016-10GM', 'vendor': 'Hikrobot', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 80,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 80 FPS.'},
-
-    {'model': 'MV-CU020-10GM', 'vendor': 'Hikrobot', 'resolution': (1620, 1240),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 420,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 60 FPS.'},
-
-    {'model': 'MV-CU050-10GM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 520,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'MV-CU050-10GC', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 580,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS, цветная.'},
-
-    {'model': 'MV-CU050-20GM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 40,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 40 FPS.'},
-
-    {'model': 'MV-CU060-10UM', 'vendor': 'Hikrobot', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 30,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 640,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '6 Мп @ 30 FPS. USB3.'},
-
-    {'model': 'MV-CU060-10GC', 'vendor': 'Hikrobot', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 20,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 680,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 20 FPS, цветная.'},
-
-    {'model': 'MV-CU120-10GM', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 780,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS.'},
-
-    {'model': 'MV-CU120-10UC', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 10,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 850,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS, цветная.'},
-
-    {'model': 'MV-CH050-10UM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 74,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 74 FPS. USB3.'},
-
-    {'model': 'MV-CH050-10GM', 'vendor': 'Hikrobot', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 40,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 780,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 40 FPS.'},
-
-    {'model': 'MV-CH089-10UM', 'vendor': 'Hikrobot', 'resolution': (4096, 2160),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 45,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1100,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '9 Мп @ 45 FPS, 4K. USB3.'},
-
-    {'model': 'MV-CH089-10GM', 'vendor': 'Hikrobot', 'resolution': (4096, 2160),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 25,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1250,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '9 Мп @ 25 FPS, 4K.'},
-
-    {'model': 'MV-CH120-10UM', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 32,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1400,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '12 Мп @ 32 FPS. USB3.'},
-
-    {'model': 'MV-CH200-10GM', 'vendor': 'Hikrobot', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1400,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '20 Мп @ 10 FPS.'},
-
-    # --- MV-CL линейные сканеры (только GigE) ---
-    {'model': 'MV-CL021-40GM', 'vendor': 'Hikrobot', 'resolution': (2048, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 40000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 800,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 7.0,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2K линейный, 40 кГц.'},
-
-    {'model': 'MV-CL042-91GC', 'vendor': 'Hikrobot', 'resolution': (4096, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 91000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 950,
-     'type': 'line', 'mono_color': 'Color', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '4K линейный, 91 кГц, цветной.'},
-
-    {'model': 'MV-CL042-91GM', 'vendor': 'Hikrobot', 'resolution': (4096, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 91000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 900,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '4K линейный, 91 кГц.'},
-
-    {'model': 'MV-CL086-41GM', 'vendor': 'Hikrobot', 'resolution': (8192, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 41000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 1300,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '8K линейный, 41 кГц.'},
-
-    {'model': 'MV-CL104-23GC', 'vendor': 'Hikrobot', 'resolution': (10240, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 23000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 1300,
-     'type': 'line', 'mono_color': 'Color', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '10K линейный, 23 кГц, цветной.'},
-
-    # --- MV-CE entry-level ---
-    {'model': 'MV-CE003-20GM', 'vendor': 'Hikrobot', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Rolling', 'max_fps': 200,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 130,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': 'VGA @ 200 FPS. Entry-level.'},
-
-    {'model': 'MV-CE013-50GM', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Rolling', 'max_fps': 50,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 180,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 50 FPS. Entry-level.'},
-
-    {'model': 'MV-CE013-50GC', 'vendor': 'Hikrobot', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Rolling', 'max_fps': 50,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 220,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 50 FPS, цветная.'},
-
-    {'model': 'MV-CE060-10GC', 'vendor': 'Hikrobot', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Rolling', 'max_fps': 20,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 20 FPS, цветная.'},
-
-    {'model': 'MV-CE120-10GC', 'vendor': 'Hikrobot', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 780,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS, цветная.'},
-
-    # ==========================================================================
-    # DAHENG IMAGING
-    # ==========================================================================
-    {'model': 'MER-030-120UM', 'vendor': 'Daheng Imaging', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 120,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 210,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 120 FPS. USB3.'},
-
-    {'model': 'MER-131-75GM', 'vendor': 'Daheng Imaging', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 75,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 75 FPS.'},
-
-    {'model': 'MER-131-210U3M', 'vendor': 'Daheng Imaging', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 210,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 210 FPS. USB3.'},
-
-    {'model': 'MER-132-43GC', 'vendor': 'Daheng Imaging', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 43,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 380,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 43 FPS, цветная.'},
-
-    {'model': 'MER-200-20GM', 'vendor': 'Daheng Imaging', 'resolution': (1600, 1200),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 20,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 400,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 20 FPS.'},
-
-    {'model': 'MER-230-168U3M', 'vendor': 'Daheng Imaging', 'resolution': (1920, 1200),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 168,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 750,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 168 FPS.'},
-
-    {'model': 'MER-500-7UM', 'vendor': 'Daheng Imaging', 'resolution': (2592, 1944),
-     'sensor_format': '1/2.5"', 'shutter': 'Rolling', 'max_fps': 7,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.2,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 7 FPS.'},
-
-    {'model': 'MER-500-14GM', 'vendor': 'Daheng Imaging', 'resolution': (2592, 1944),
-     'sensor_format': '1/2.5"', 'shutter': 'Rolling', 'max_fps': 14,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.2,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 14 FPS.'},
-
-    {'model': 'MER-1070-10GM', 'vendor': 'Daheng Imaging', 'resolution': (3840, 2748),
-     'sensor_format': '1/1.7"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 880,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 1.67,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '10 Мп @ 10 FPS.'},
-
-    {'model': 'MER-2000-10GM', 'vendor': 'Daheng Imaging', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1300,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '20 Мп @ 10 FPS.'},
-
-    {'model': 'MER2-041-302U3M', 'vendor': 'Daheng Imaging', 'resolution': (720, 540),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 302,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 300,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 6.9,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '0.4 Мп @ 302 FPS.'},
-
-    {'model': 'MER2-041-302GM', 'vendor': 'Daheng Imaging', 'resolution': (720, 540),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 302,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 450,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 6.9,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '0.4 Мп @ 302 FPS. GigE.'},
-
-    {'model': 'MER2-051-25U3M', 'vendor': 'Daheng Imaging', 'resolution': (816, 624),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 250,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 280,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '0.5 Мп @ 250 FPS.'},
-
-    {'model': 'MER2-132-30U3C', 'vendor': 'Daheng Imaging', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 420,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS, цветная.'},
-
-    {'model': 'MER2-132-60U3M', 'vendor': 'Daheng Imaging', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 400,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS.'},
-
-    {'model': 'MER2-160-227U3M', 'vendor': 'Daheng Imaging', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 227,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 227 FPS.'},
-
-    {'model': 'MER2-160-130GM', 'vendor': 'Daheng Imaging', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 130,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 130 FPS.'},
-
-    {'model': 'MER2-202-60GM', 'vendor': 'Daheng Imaging', 'resolution': (1600, 1200),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 610,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 60 FPS.'},
-
-    {'model': 'MER2-231-41U3M', 'vendor': 'Daheng Imaging', 'resolution': (1920, 1200),
-     'sensor_format': '1/1.2"', 'shutter': 'Global', 'max_fps': 41,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 41 FPS.'},
-
-    {'model': 'MER2-231-50GM', 'vendor': 'Daheng Imaging', 'resolution': (1920, 1200),
-     'sensor_format': '1/1.2"', 'shutter': 'Global', 'max_fps': 50,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 720,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 50 FPS.'},
-
-    {'model': 'MER2-302-30GM', 'vendor': 'Daheng Imaging', 'resolution': (2048, 1536),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 30,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 580,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '3 Мп @ 30 FPS.'},
-
-    {'model': 'MER2-302-37U3M', 'vendor': 'Daheng Imaging', 'resolution': (2048, 1536),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 37,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '3 Мп @ 37 FPS.'},
-
-    {'model': 'MER2-302-60GM', 'vendor': 'Daheng Imaging', 'resolution': (2048, 1536),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 680,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '3 Мп @ 60 FPS.'},
-
-    {'model': 'MER2-302-125U3M', 'vendor': 'Daheng Imaging', 'resolution': (2048, 1536),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 125,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 780,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '3 Мп @ 125 FPS.'},
-
-    {'model': 'MER2-503-23U3M', 'vendor': 'Daheng Imaging', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 520,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'MER2-503-23GM', 'vendor': 'Daheng Imaging', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 680,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'MER2-503-36U3M', 'vendor': 'Daheng Imaging', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 36,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 620,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 36 FPS.'},
-
-    {'model': 'MER2-503-60GM', 'vendor': 'Daheng Imaging', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 880,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 60 FPS.'},
-
-    {'model': 'MER2-503-84U3M', 'vendor': 'Daheng Imaging', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 84,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 950,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 84 FPS. USB3.'},
-
-    {'model': 'MER2-503-84GM', 'vendor': 'Daheng Imaging', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 84,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1080,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 84 FPS. GigE.'},
-
-    {'model': 'MER2-630-18GM', 'vendor': 'Daheng Imaging', 'resolution': (3088, 2064),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 18,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 750,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 18 FPS.'},
-
-    {'model': 'MER2-630-30U3M', 'vendor': 'Daheng Imaging', 'resolution': (3088, 2064),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 30,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 850,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '6 Мп @ 30 FPS.'},
-
-    {'model': 'MER2-630-30GM', 'vendor': 'Daheng Imaging', 'resolution': (3088, 2064),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 30,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 950,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 30 FPS.'},
-
-    {'model': 'MER2-1000-7UM', 'vendor': 'Daheng Imaging', 'resolution': (3840, 2748),
-     'sensor_format': '1/1.7"', 'shutter': 'Rolling', 'max_fps': 7,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 750,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 1.67,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '10 Мп @ 7 FPS.'},
-
-    {'model': 'MER2-1220-32U3M', 'vendor': 'Daheng Imaging', 'resolution': (4024, 3036),
-     'sensor_format': '1/1.7"', 'shutter': 'Global', 'max_fps': 32,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1200,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 1.85,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '12 Мп @ 32 FPS.'},
-
-    {'model': 'MER2-1220-32GM', 'vendor': 'Daheng Imaging', 'resolution': (4024, 3036),
-     'sensor_format': '1/1.7"', 'shutter': 'Global', 'max_fps': 32,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1280,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 1.85,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 32 FPS.'},
-
-    {'model': 'MER2-2000-8UM', 'vendor': 'Daheng Imaging', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 8,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1300,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '20 Мп @ 8 FPS.'},
-
-    # --- MER-L линейные сканеры ---
-    {'model': 'MER2-702-20GM-L', 'vendor': 'Daheng Imaging', 'resolution': (2048, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 52000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 850,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 7.0,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2K линейный, 52 кГц.'},
-
-    {'model': 'MER2-1204-13GM-L', 'vendor': 'Daheng Imaging', 'resolution': (4096, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 45000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 1050,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '4K линейный, 45 кГц.'},
-
-    {'model': 'MER2-2406-14GM-L', 'vendor': 'Daheng Imaging', 'resolution': (8192, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 28000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 1400,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '8K линейный, 28 кГц.'},
-
-    # ==========================================================================
-    # BASLER CHINA
-    # ==========================================================================
-    {'model': 'a2A1920-51gmPRO-CN', 'vendor': 'Basler China', 'resolution': (1920, 1080),
-     'sensor_format': '1/2.3"', 'shutter': 'Global', 'max_fps': 51,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.9,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': 'HD @ 51 FPS.'},
-
-    {'model': 'a2A1920-160umPRO-CN', 'vendor': 'Basler China', 'resolution': (1920, 1080),
-     'sensor_format': '1/2.3"', 'shutter': 'Global', 'max_fps': 160,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.9,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'HD @ 160 FPS. USB3.'},
-
-    {'model': 'a2A2590-60umPRO-CN', 'vendor': 'Basler China', 'resolution': (2592, 1944),
-     'sensor_format': '1/2.5"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 720,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.2,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 60 FPS.'},
-
-    {'model': 'a2A2600-20gmPRO-CN', 'vendor': 'Basler China', 'resolution': (2592, 1944),
-     'sensor_format': '1/2.5"', 'shutter': 'Global', 'max_fps': 20,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 680,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.2,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 20 FPS.'},
-
-    {'model': 'acA640-300gm-CN', 'vendor': 'Basler China', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 300,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 320,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': 'VGA @ 300 FPS.'},
-
-    {'model': 'acA1300-60gm-CN', 'vendor': 'Basler China', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 420,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS.'},
-
-    {'model': 'acA1600-20gm-CN', 'vendor': 'Basler China', 'resolution': (1600, 1200),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 20,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 20 FPS.'},
-
-    {'model': 'acA1920-40gm-CN', 'vendor': 'Basler China', 'resolution': (1920, 1200),
-     'sensor_format': '1/1.2"', 'shutter': 'Global', 'max_fps': 40,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 780,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 40 FPS.'},
-
-    {'model': 'acA1920-155um-CN', 'vendor': 'Basler China', 'resolution': (1920, 1080),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 155,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 620,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'HD @ 155 FPS. USB3.'},
-
-    {'model': 'acA2440-20gm-CN', 'vendor': 'Basler China', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 20,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 900,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 20 FPS.'},
-
-    {'model': 'acA2440-35um-CN', 'vendor': 'Basler China', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 35,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 980,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 35 FPS. USB3.'},
-
-    {'model': 'acA2500-14gm-CN', 'vendor': 'Basler China', 'resolution': (2592, 1944),
-     'sensor_format': '1/2.5"', 'shutter': 'Rolling', 'max_fps': 14,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.2,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 14 FPS.'},
-
-    {'model': 'acA3800-14um-CN', 'vendor': 'Basler China', 'resolution': (3840, 2748),
-     'sensor_format': '1/1.7"', 'shutter': 'Rolling', 'max_fps': 14,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 850,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 1.67,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '10 Мп @ 14 FPS.'},
-
-    {'model': 'acA4112-20um-CN', 'vendor': 'Basler China', 'resolution': (4112, 3008),
-     'sensor_format': '1.1"', 'shutter': 'Rolling', 'max_fps': 20,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1100,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '12 Мп @ 20 FPS.'},
-
-    {'model': 'acA5472-5gm-CN', 'vendor': 'Basler China', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 5,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 950,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '20 Мп @ 5 FPS.'},
-
-    {'model': 'acA5472-17um-CN', 'vendor': 'Basler China', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 17,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1500,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '20 Мп @ 17 FPS.'},
-
-    # ==========================================================================
-    # HUARAY
-    # ==========================================================================
-    {'model': 'MV-A130-10GM', 'vendor': 'Huaray', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 90,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 320,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 90 FPS.'},
-
-    {'model': 'MV-A200-10GM', 'vendor': 'Huaray', 'resolution': (1600, 1200),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 420,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 60 FPS.'},
-
-    {'model': 'MV-A500-10GM', 'vendor': 'Huaray', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 620,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'MV-CA050-10UM', 'vendor': 'Huaray', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 40,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 560,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 40 FPS. USB3.'},
-
-    {'model': 'MV-CA060-10GM', 'vendor': 'Huaray', 'resolution': (3072, 2048),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 30,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 720,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 30 FPS.'},
-
-    {'model': 'MV-CA120-10GM', 'vendor': 'Huaray', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Global', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1050,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS.'},
-
-    {'model': 'MV-CU003-10GM', 'vendor': 'Huaray', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 200,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 180,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': 'VGA @ 200 FPS.'},
-
-    {'model': 'MV-CU013-10GM', 'vendor': 'Huaray', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 300,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS.'},
-
-    {'model': 'MV-CS013-10GM', 'vendor': 'Huaray', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 88,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 88 FPS.'},
-
-    {'model': 'MV-CS050-10GM', 'vendor': 'Huaray', 'resolution': (2448, 2048),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 620,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    # Линейные сканеры (только GigE)
-    {'model': 'MV-CL042-90GM', 'vendor': 'Huaray', 'resolution': (4096, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 90000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 950,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '4K линейный, 90 кГц.'},
-
-    {'model': 'MV-CL086-40GM', 'vendor': 'Huaray', 'resolution': (8192, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 40000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 1300,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '8K линейный, 40 кГц.'},
-
-    # ==========================================================================
-    # WUXI BOPIXEL
-    # ==========================================================================
-    {'model': 'BOP-UB003M', 'vendor': 'Wuxi Bopixel', 'resolution': (640, 480),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 250,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 140,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': 'VGA @ 250 FPS. USB3.'},
-
-    {'model': 'BOP-UB050M', 'vendor': 'Wuxi Bopixel', 'resolution': (800, 600),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 250,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 160,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '0.5 Мп @ 250 FPS.'},
-
-    {'model': 'BOP-UB120M', 'vendor': 'Wuxi Bopixel', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 100,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 260,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 100 FPS.'},
-
-    {'model': 'BOP-UB130M', 'vendor': 'Wuxi Bopixel', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 170,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS.'},
-
-    {'model': 'BOP-UB130C', 'vendor': 'Wuxi Bopixel', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 200,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 4.8,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS, цветная.'},
-
-    {'model': 'BOP-UB016M', 'vendor': 'Wuxi Bopixel', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 130,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 280,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 130 FPS.'},
-
-    {'model': 'BOP-UB200M', 'vendor': 'Wuxi Bopixel', 'resolution': (1600, 1200),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 50,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 240,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '2 Мп @ 50 FPS.'},
-
-    {'model': 'BOP-UB230M', 'vendor': 'Wuxi Bopixel', 'resolution': (1920, 1200),
-     'sensor_format': '1/1.2"', 'shutter': 'Global', 'max_fps': 168,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 480,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 168 FPS.'},
-
-    {'model': 'BOP-UB231M', 'vendor': 'Wuxi Bopixel', 'resolution': (1920, 1200),
-     'sensor_format': '1/1.2"', 'shutter': 'Global', 'max_fps': 41,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 320,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 41 FPS.'},
-
-    {'model': 'BOP-UB500M', 'vendor': 'Wuxi Bopixel', 'resolution': (2592, 1944),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 400,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'BOP-UB500C', 'vendor': 'Wuxi Bopixel', 'resolution': (2592, 1944),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 450,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS, цветная.'},
-
-    {'model': 'BOP-UB630M', 'vendor': 'Wuxi Bopixel', 'resolution': (3088, 2064),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 18,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '6 Мп @ 18 FPS.'},
-
-    {'model': 'BOP-UB1200M', 'vendor': 'Wuxi Bopixel', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 750,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS.'},
-
-    {'model': 'BOP-UB2000M', 'vendor': 'Wuxi Bopixel', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 5,
-     'interface': 'USB3', 'mount': 'C', 'price_usd': 1050,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': False, 'ip_rating': 'IP30', 'notes': '20 Мп @ 5 FPS.'},
-
-    {'model': 'BOP-EG050M', 'vendor': 'Wuxi Bopixel', 'resolution': (800, 600),
-     'sensor_format': '1/3"', 'shutter': 'Global', 'max_fps': 200,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 190,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '0.5 Мп @ 200 FPS.'},
-
-    {'model': 'BOP-EG120M', 'vendor': 'Wuxi Bopixel', 'resolution': (1280, 1024),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 88,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 320,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 88 FPS.'},
-
-    {'model': 'BOP-EG130M', 'vendor': 'Wuxi Bopixel', 'resolution': (1280, 1024),
-     'sensor_format': '1/2"', 'shutter': 'Global', 'max_fps': 60,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 220,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.8,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.3 Мп @ 60 FPS.'},
-
-    {'model': 'BOP-EG016M', 'vendor': 'Wuxi Bopixel', 'resolution': (1440, 1080),
-     'sensor_format': '1/2.9"', 'shutter': 'Global', 'max_fps': 80,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 350,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '1.6 Мп @ 80 FPS.'},
-
-    {'model': 'BOP-EG200M', 'vendor': 'Wuxi Bopixel', 'resolution': (1600, 1200),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 50,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 300,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 4.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2 Мп @ 50 FPS.'},
-
-    {'model': 'BOP-EG231M', 'vendor': 'Wuxi Bopixel', 'resolution': (1920, 1200),
-     'sensor_format': '1/1.2"', 'shutter': 'Global', 'max_fps': 41,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 380,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 5.86,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2.3 Мп @ 41 FPS.'},
-
-    {'model': 'BOP-EG500M', 'vendor': 'Wuxi Bopixel', 'resolution': (2592, 1944),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 480,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS.'},
-
-    {'model': 'BOP-EG500C', 'vendor': 'Wuxi Bopixel', 'resolution': (2592, 1944),
-     'sensor_format': '2/3"', 'shutter': 'Global', 'max_fps': 23,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 550,
-     'type': 'area', 'mono_color': 'Color', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '5 Мп @ 23 FPS, цветная.'},
-
-    {'model': 'BOP-EG630M', 'vendor': 'Wuxi Bopixel', 'resolution': (3088, 2064),
-     'sensor_format': '1/1.8"', 'shutter': 'Global', 'max_fps': 18,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 600,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '6 Мп @ 18 FPS.'},
-
-    {'model': 'BOP-EG1200M', 'vendor': 'Wuxi Bopixel', 'resolution': (4096, 3000),
-     'sensor_format': '1.1"', 'shutter': 'Rolling', 'max_fps': 10,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 850,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 3.45,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '12 Мп @ 10 FPS.'},
-
-    {'model': 'BOP-EG2000M', 'vendor': 'Wuxi Bopixel', 'resolution': (5472, 3648),
-     'sensor_format': '1"', 'shutter': 'Rolling', 'max_fps': 5,
-     'interface': 'GigE', 'mount': 'C', 'price_usd': 1200,
-     'type': 'area', 'mono_color': 'Mono', 'pixel_size_um': 2.4,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '20 Мп @ 5 FPS.'},
-
-    # --- BOP-EL линейные сканеры ---
-    {'model': 'BOP-EL2048M', 'vendor': 'Wuxi Bopixel', 'resolution': (2048, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 38000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 600,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 7.0,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '2K линейный, 38 кГц.'},
-
-    {'model': 'BOP-EL4096M', 'vendor': 'Wuxi Bopixel', 'resolution': (4096, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 28000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 850,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '4K линейный, 28 кГц.'},
-
-    {'model': 'BOP-EL8192M', 'vendor': 'Wuxi Bopixel', 'resolution': (8192, 2),
-     'sensor_format': 'Line', 'shutter': 'Global', 'max_fps': 18000,
-     'interface': 'GigE', 'mount': 'M42', 'price_usd': 1250,
-     'type': 'line', 'mono_color': 'Mono', 'pixel_size_um': 3.5,
-     'poe_support': True, 'ip_rating': 'IP30', 'notes': '8K линейный, 18 кГц.'},
-]
-
-
-# ==============================================================================
-# ФИЛЬТРАЦИЯ: только USB3 и GigE, только проверенные бренды, дедупликация
-# ==============================================================================
 
 def _filter_cameras(db):
     """Оставляет только промышленные камеры USB3/GigE от проверенных брендов."""
     result = []
     for cam in db:
-        if cam.get('vendor') not in ALLOWED_VENDORS:
+        if cam.get("vendor") not in ALLOWED_VENDORS:
             continue
-        if cam.get('interface') not in ALLOWED_INTERFACES:
+        if cam.get("interface") not in ALLOWED_INTERFACES:
             continue
         result.append(cam)
     return result
@@ -1365,7 +387,7 @@ def _dedup_cameras(db):
     seen = set()
     result = []
     for cam in db:
-        key = (cam.get('vendor', ''), cam.get('model', ''))
+        key = (cam.get("vendor", ""), cam.get("model", ""))
         if key in seen:
             continue
         seen.add(key)
@@ -1373,214 +395,11 @@ def _dedup_cameras(db):
     return result
 
 
-CAMERA_DATABASE = _filter_cameras(CAMERA_DATABASE)
-CAMERA_DATABASE = _dedup_cameras(CAMERA_DATABASE)
-
-
-# ==============================================================================
-# 1.11 БАЗА ДАННЫХ ОБЪЕКТИВОВ (45 моделей)
-# ==============================================================================
-LENS_DATABASE = [
-    # COMPUTAR — MP2 (стандартные, 2/3")
-    {'model': 'Computar M0414-MP2', 'focal_length_mm': 4, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '1/2"', 'price_usd': 220,
-     'notes': 'Сверхширокоугольный 4 мм.'},
-    {'model': 'Computar M0614-MP2', 'focal_length_mm': 6, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '1/2"', 'price_usd': 200,
-     'notes': 'Широкоугольный 6 мм.'},
-    {'model': 'Computar M0814-MP2', 'focal_length_mm': 8, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 150,
-     'notes': 'Стандарт 8 мм.'},
-    {'model': 'Computar M1214-MP2', 'focal_length_mm': 12, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 160,
-     'notes': 'Стандарт 12 мм.'},
-    {'model': 'Computar M1614-MP2', 'focal_length_mm': 16, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 170,
-     'notes': 'Стандарт 16 мм.'},
-    {'model': 'Computar M2514-MP2', 'focal_length_mm': 25, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 180,
-     'notes': '25 мм.'},
-    {'model': 'Computar M3514-MP2', 'focal_length_mm': 35, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 200,
-     'notes': '35 мм.'},
-    {'model': 'Computar M5028-MP2', 'focal_length_mm': 50, 'max_aperture': 2.8,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 220,
-     'notes': '50 мм.'},
-    {'model': 'Computar M7528-MP2', 'focal_length_mm': 75, 'max_aperture': 2.8,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 280,
-     'notes': '75 мм.'},
-
-    # COMPUTAR — 1"
-    {'model': 'Computar M0824-MPW2', 'focal_length_mm': 8, 'max_aperture': 2.4,
-     'mount': 'C', 'sensor_coverage': '1"', 'price_usd': 300,
-     'notes': '8 мм для 1".'},
-    {'model': 'Computar M1224-MPW2', 'focal_length_mm': 12, 'max_aperture': 2.4,
-     'mount': 'C', 'sensor_coverage': '1"', 'price_usd': 320,
-     'notes': '12 мм для 1".'},
-    {'model': 'Computar M1624-MPW2', 'focal_length_mm': 16, 'max_aperture': 2.4,
-     'mount': 'C', 'sensor_coverage': '1"', 'price_usd': 350,
-     'notes': '16 мм для 1".'},
-    {'model': 'Computar M2528-MPW2', 'focal_length_mm': 25, 'max_aperture': 2.8,
-     'mount': 'C', 'sensor_coverage': '1"', 'price_usd': 380,
-     'notes': '25 мм для 1".'},
-
-    # COMPUTAR — CS-mount
-    {'model': 'Computar T0412CS', 'focal_length_mm': 4, 'max_aperture': 1.2,
-     'mount': 'CS', 'sensor_coverage': '1/3"', 'price_usd': 70,
-     'notes': '4 мм CS.'},
-    {'model': 'Computar T0614CS', 'focal_length_mm': 6, 'max_aperture': 1.4,
-     'mount': 'CS', 'sensor_coverage': '1/3"', 'price_usd': 75,
-     'notes': '6 мм CS.'},
-    {'model': 'Computar T0814CS', 'focal_length_mm': 8, 'max_aperture': 1.4,
-     'mount': 'CS', 'sensor_coverage': '1/3"', 'price_usd': 80,
-     'notes': '8 мм CS.'},
-    {'model': 'Computar T1214CS', 'focal_length_mm': 12, 'max_aperture': 1.4,
-     'mount': 'CS', 'sensor_coverage': '1/3"', 'price_usd': 90,
-     'notes': '12 мм CS.'},
-    {'model': 'Computar T1614CS', 'focal_length_mm': 16, 'max_aperture': 1.4,
-     'mount': 'CS', 'sensor_coverage': '1/3"', 'price_usd': 100,
-     'notes': '16 мм CS.'},
-
-    # KOWA — HC
-    {'model': 'Kowa LM6HC', 'focal_length_mm': 6, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 350,
-     'notes': '6 мм.'},
-    {'model': 'Kowa LM8HC', 'focal_length_mm': 8, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 300,
-     'notes': '8 мм.'},
-    {'model': 'Kowa LM12HC', 'focal_length_mm': 12, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 320,
-     'notes': '12 мм.'},
-    {'model': 'Kowa LM16HC', 'focal_length_mm': 16, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 340,
-     'notes': '16 мм.'},
-    {'model': 'Kowa LM25HC', 'focal_length_mm': 25, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 360,
-     'notes': '25 мм.'},
-    {'model': 'Kowa LM35HC', 'focal_length_mm': 35, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 380,
-     'notes': '35 мм.'},
-    {'model': 'Kowa LM50HC', 'focal_length_mm': 50, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 420,
-     'notes': '50 мм.'},
-    {'model': 'Kowa LM75HC', 'focal_length_mm': 75, 'max_aperture': 1.8,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 480,
-     'notes': '75 мм.'},
-
-    # FUJINON
-    {'model': 'Fujinon HF6XA-5M', 'focal_length_mm': 6, 'max_aperture': 1.6,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 400,
-     'notes': '6 мм 5 Мп.'},
-    {'model': 'Fujinon HF8XA-5M', 'focal_length_mm': 8, 'max_aperture': 1.6,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 350,
-     'notes': '8 мм 5 Мп.'},
-    {'model': 'Fujinon HF12XA-5M', 'focal_length_mm': 12, 'max_aperture': 1.6,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 380,
-     'notes': '12 мм 5 Мп.'},
-    {'model': 'Fujinon HF16XA-5M', 'focal_length_mm': 16, 'max_aperture': 1.6,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 400,
-     'notes': '16 мм 5 Мп.'},
-    {'model': 'Fujinon HF25XA-5M', 'focal_length_mm': 25, 'max_aperture': 1.6,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 450,
-     'notes': '25 мм 5 Мп.'},
-    {'model': 'Fujinon HF35XA-5M', 'focal_length_mm': 35, 'max_aperture': 1.6,
-     'mount': 'C', 'sensor_coverage': '2/3"', 'price_usd': 500,
-     'notes': '35 мм 5 Мп.'},
-
-    # SCHNEIDER
-    {'model': 'Schneider Xenon-Diamond 8mm', 'focal_length_mm': 8, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '4/3"', 'price_usd': 800,
-     'notes': '8 мм для 4/3".'},
-    {'model': 'Schneider Xenon-Diamond 12mm', 'focal_length_mm': 12, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '4/3"', 'price_usd': 850,
-     'notes': '12 мм для 4/3".'},
-    {'model': 'Schneider Xenon-Diamond 16mm', 'focal_length_mm': 16, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '4/3"', 'price_usd': 900,
-     'notes': '16 мм для 4/3".'},
-    {'model': 'Schneider Xenon-Diamond 25mm', 'focal_length_mm': 25, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '4/3"', 'price_usd': 950,
-     'notes': '25 мм для 4/3".'},
-    {'model': 'Schneider Xenon-Diamond 35mm', 'focal_length_mm': 35, 'max_aperture': 1.4,
-     'mount': 'C', 'sensor_coverage': '4/3"', 'price_usd': 1000,
-     'notes': '35 мм для 4/3".'},
-
-    # M42-объективы
-    {'model': 'Kowa LM12XC', 'focal_length_mm': 12, 'max_aperture': 1.8,
-     'mount': 'M42', 'sensor_coverage': '4/3"', 'price_usd': 450,
-     'notes': '12 мм M42.'},
-    {'model': 'Kowa LM16XC', 'focal_length_mm': 16, 'max_aperture': 1.8,
-     'mount': 'M42', 'sensor_coverage': '4/3"', 'price_usd': 480,
-     'notes': '16 мм M42.'},
-    {'model': 'Kowa LM25XC', 'focal_length_mm': 25, 'max_aperture': 1.8,
-     'mount': 'M42', 'sensor_coverage': '4/3"', 'price_usd': 520,
-     'notes': '25 мм M42.'},
-    {'model': 'Kowa LM35XC', 'focal_length_mm': 35, 'max_aperture': 1.8,
-     'mount': 'M42', 'sensor_coverage': '4/3"', 'price_usd': 580,
-     'notes': '35 мм M42.'},
-]
-
-
-# ==============================================================================
-# 1.12 БАЗА ДАННЫХ ОСВЕЩЕНИЯ
-# ==============================================================================
-LIGHTING_DATABASE = [
-    {'model': 'LDR2-74-W', 'vendor': 'CCS', 'lighting_type': 'Кольцевое белое',
-     'power_w': 3.6, 'price_usd': 250, 'notes': '74 мм. Мелкие детали.'},
-    {'model': 'LDR2-100-W', 'vendor': 'CCS', 'lighting_type': 'Кольцевое белое',
-     'power_w': 5.0, 'price_usd': 320, 'notes': '100 мм. Стандарт.'},
-    {'model': 'LDR2-150-W', 'vendor': 'CCS', 'lighting_type': 'Кольцевое белое',
-     'power_w': 9.0, 'price_usd': 500, 'notes': '150 мм. Крупные детали.'},
-    {'model': 'LDR2-200-W', 'vendor': 'CCS', 'lighting_type': 'Кольцевое белое',
-     'power_w': 15.0, 'price_usd': 750, 'notes': '200 мм.'},
-
-    {'model': 'DRL-100-W', 'vendor': 'CCS', 'lighting_type': 'Диффузный купол',
-     'power_w': 8.0, 'price_usd': 600, 'notes': 'Блики 100 мм.'},
-    {'model': 'DRL-150-W', 'vendor': 'CCS', 'lighting_type': 'Диффузный купол',
-     'power_w': 12.0, 'price_usd': 850, 'notes': 'Крупные зеркала.'},
-    {'model': 'DRL-200-W', 'vendor': 'CCS', 'lighting_type': 'Диффузный купол',
-     'power_w': 18.0, 'price_usd': 1100, 'notes': 'Очень крупные зеркала.'},
-
-    {'model': 'LFL-100-W', 'vendor': 'CCS', 'lighting_type': 'Тёмное поле (низкоугловое)',
-     'power_w': 6.0, 'price_usd': 450, 'notes': 'Царапины 100 мм.'},
-    {'model': 'LFL-150-W', 'vendor': 'CCS', 'lighting_type': 'Тёмное поле (низкоугловое)',
-     'power_w': 9.0, 'price_usd': 600, 'notes': 'Царапины 150 мм.'},
-
-    {'model': 'BLP-100-W', 'vendor': 'CCS', 'lighting_type': 'Контровое (backlight)',
-     'power_w': 10.0, 'price_usd': 550, 'notes': 'Силуэт 100 мм.'},
-    {'model': 'BLP-200-W', 'vendor': 'CCS', 'lighting_type': 'Контровое (backlight)',
-     'power_w': 18.0, 'price_usd': 900, 'notes': 'Силуэт 200 мм.'},
-
-    {'model': 'CXL-100-W', 'vendor': 'CCS', 'lighting_type': 'Коаксиальное или диффузный купол',
-     'power_w': 5.0, 'price_usd': 500, 'notes': 'Зеркала 100 мм.'},
-    {'model': 'CXL-150-W', 'vendor': 'CCS', 'lighting_type': 'Коаксиальное или диффузный купол',
-     'power_w': 8.0, 'price_usd': 750, 'notes': 'Зеркала 150 мм.'},
-
-    {'model': 'RL-100', 'vendor': 'Advanced Illumination',
-     'lighting_type': 'Кольцевое белое', 'power_w': 6.0, 'price_usd': 280,
-     'notes': 'Общий контроль.'},
-    {'model': 'DL-100', 'vendor': 'Advanced Illumination',
-     'lighting_type': 'Диффузный купол', 'power_w': 10.0, 'price_usd': 700,
-     'notes': 'Блики.'},
-    {'model': 'LF-100', 'vendor': 'Advanced Illumination',
-     'lighting_type': 'Тёмное поле (низкоугловое)', 'power_w': 7.0, 'price_usd': 500,
-     'notes': 'Царапины.'},
-    {'model': 'BL-100', 'vendor': 'Advanced Illumination',
-     'lighting_type': 'Контровое (backlight)', 'power_w': 12.0, 'price_usd': 650,
-     'notes': 'Силуэт.'},
-
-    {'model': 'SVL-RL-100', 'vendor': 'Smart Vision Lights',
-     'lighting_type': 'Кольцевое белое', 'power_w': 4.5, 'price_usd': 180,
-     'notes': 'Самый дешёвый.'},
-    {'model': 'SVL-DL-100', 'vendor': 'Smart Vision Lights',
-     'lighting_type': 'Диффузный купол', 'power_w': 8.5, 'price_usd': 500,
-     'notes': 'Блики.'},
-    {'model': 'SVL-LF-100', 'vendor': 'Smart Vision Lights',
-     'lighting_type': 'Тёмное поле (низкоугловое)', 'power_w': 5.5, 'price_usd': 380,
-     'notes': 'Царапины.'},
-    {'model': 'SVL-BL-100', 'vendor': 'Smart Vision Lights',
-     'lighting_type': 'Контровое (backlight)', 'power_w': 9.0, 'price_usd': 450,
-     'notes': 'Силуэт.'},
-]
+CAMERA_DATABASE = _dedup_cameras(
+    _filter_cameras([_normalize_camera(c) for c in _load_json("cameras.json")])
+)
+LENS_DATABASE = _load_json("lenses.json")
+LIGHTING_DATABASE = _load_json("lighting.json")
 
 
 # ==============================================================================
@@ -1710,6 +529,7 @@ class CameraVariant:
     bandwidth_mbps: float = 0.0
     bandwidth_ok: bool = True
     bandwidth_limit_mbps: float = 0.0
+    spectrum: str = ""
     warnings: list = field(default_factory=list)
 
 
@@ -1729,6 +549,8 @@ class CameraRecommendation:
     fov_edge_far_mm: float = 0
     fov_center_mm: float = 0
     camera_tilt_deg: float = 0
+    required_width_px: int = 0
+    required_height_px: int = 0
     compatibility_notes: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
 
@@ -1746,21 +568,20 @@ def calculate_fps_for_tracking(object_speed_mm_s, object_size_mm, shift_ratio=0.
 
 def calculate_required_resolution(fov_width_mm, fov_height_mm,
                                    defect_size_mm, min_pixels_per_defect):
+    """Возвращает фактическое требуемое разрешение в пикселях.
+
+    Камера проходит отбор, если её сенсор не меньше этих значений.
+    Сетка STANDARD_RESOLUTIONS больше не поднимает планку.
+    """
     pixels_per_mm = min_pixels_per_defect / defect_size_mm
     required_width_px = math.ceil(fov_width_mm * pixels_per_mm)
     required_height_px = math.ceil(fov_height_mm * pixels_per_mm)
-    chosen = None
-    for res_w, res_h in STANDARD_RESOLUTIONS:
-        if res_h == 2:
-            if res_w >= required_width_px:
-                chosen = (res_w, 2)
-                break
-        elif res_w >= required_width_px and res_h >= required_height_px:
-            chosen = (res_w, res_h)
-            break
-    if chosen is None:
-        chosen = STANDARD_RESOLUTIONS[-1]
-    return (required_width_px, required_height_px), chosen
+    return required_width_px, required_height_px
+
+
+def needs_color_camera(req) -> bool:
+    """Цветная камера обязательна для контроля цвета."""
+    return req.defect_type == DefectType.COLOR or req.contrast == Contrast.COLOR
 
 
 def calculate_max_exposure_time(line_speed_mm_s, fov_width_mm,
@@ -2015,7 +836,7 @@ def decide_lighting_needed(req, exposure_ms, ambient_lux):
 
 def select_camera_options(required_resolution, shutter_type,
                            fps_required, server_distance_m=3.0,
-                           preferred_type=None) -> list:
+                           preferred_type=None, require_color=False) -> list:
     """Возвращает ВСЕ подходящие камеры с USB3/GigE, отсортированные по запасу."""
     req_w, req_h = required_resolution
     candidates = []
@@ -2024,6 +845,8 @@ def select_camera_options(required_resolution, shutter_type,
         res_w, res_h = cam['resolution']
 
         if preferred_type and cam.get('type') != preferred_type:
+            continue
+        if require_color and cam.get('mono_color') != 'Color':
             continue
         if shutter_type == 'Global' and cam['shutter'] != 'Global':
             continue
@@ -2213,15 +1036,18 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     warnings = []
     compatibility_notes = []
 
-    # Шаг 1: Разрешение
-    (req_w, req_h), chosen_res = calculate_required_resolution(
+    # Шаг 1: Разрешение — фактические пиксели FOV и дефекта
+    req_w, req_h = calculate_required_resolution(
         req.fov_width_mm, req.fov_height_mm,
         req.defect_size_mm, req.min_pixels_per_defect
     )
+    require_color = needs_color_camera(req)
+    if require_color:
+        warnings.append("Для контроля цвета подбираются только цветные камеры.")
 
     # Шаг 2: Выдержка
     max_exposure_s = calculate_max_exposure_time(
-        req.line_speed_mm_s, req.fov_width_mm, chosen_res[0]
+        req.line_speed_mm_s, req.fov_width_mm, req_w
     )
     max_exposure_ms = max_exposure_s * 1000
 
@@ -2265,8 +1091,13 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         coverage_area_m2 = (req.fov_width_mm / 1000) * (req.fov_height_mm / 1000)
         lighting_power_w = calculate_lighting_power(required_lux, coverage_area_m2)
 
+        light_budget = {
+            BudgetLevel.LOW: 3000,
+            BudgetLevel.MEDIUM: 10000,
+            BudgetLevel.HIGH: 100000,
+        }[req.budget] * 0.2
         light = select_lighting_from_database(
-            lighting_type, lighting_power_w, 10000
+            lighting_type, lighting_power_w, light_budget
         )
         if light:
             lighting_model = f"{light['vendor']} {light['model']} ({light['power_w']} Вт)"
@@ -2277,7 +1108,7 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
 
     # Шаг 6: Интерфейс
     bit_depth = 8
-    bandwidth_required = calculate_bandwidth_mbps(chosen_res, fps_required, bit_depth)
+    bandwidth_required = calculate_bandwidth_mbps((req_w, req_h), fps_required, bit_depth)
     if bandwidth_required < 950:
         interface = "GigE Vision"
     else:
@@ -2293,16 +1124,22 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
 
     # Шаг 8: Выбор камер
     camera_options_list = select_camera_options(
-        chosen_res, shutter_type, fps_required,
+        (req_w, req_h), shutter_type, fps_required,
         server_distance_m=req.server_distance_m,
         preferred_type='area',
+        require_color=require_color,
     )
 
     if not camera_options_list:
         warnings.append("Не найдено ни одной камеры под требования.")
+        if require_color:
+            warnings.append("Нет цветной камеры под разрешение, FPS и затвор.")
 
     # Шаг 9: Собираем варианты
     variants = []
+    skipped_no_lens = 0
+    skipped_budget = 0
+    coverage_hfov = coverage_vfov = None
     for i, entry in enumerate(camera_options_list):
         camera = entry['camera']
         factor = entry['overall_factor']
@@ -2326,8 +1163,14 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         if camera_type == 'line':
             preferred_mount = 'M42'
 
+        station_budget = budget_limits[req.budget]
+        if camera_price > station_budget:
+            skipped_budget += 1
+            continue
+
+        lens_budget = max(station_budget - camera_price, 0)
         lens = select_lens_from_database(
-            focal_length_target, total_budget * 0.2,
+            focal_length_target, lens_budget,
             preferred_mount=preferred_mount,
             sensor_format=sensor_format,
             required_fov_width_mm=req.fov_width_mm,
@@ -2336,19 +1179,15 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             )
 
         if lens is None:
-            lens_model = "Не найдено"
-            lens_price = 0
-            focal_length = round(focal_length_target, 1)
-            aperture = 1.4
-            lens_mount = "?"
-            lens_sensor_coverage = "?"
-        else:
-            lens_model = f"{lens['model']} ({lens['focal_length_mm']} мм, f/{lens['max_aperture']})"
-            lens_price = lens['price_usd']
-            focal_length = lens['focal_length_mm']
-            aperture = lens['max_aperture']
-            lens_mount = lens['mount']
-            lens_sensor_coverage = lens['sensor_coverage']
+            skipped_no_lens += 1
+            continue
+
+        lens_model = f"{lens['model']} ({lens['focal_length_mm']} мм, f/{lens['max_aperture']})"
+        lens_price = lens['price_usd']
+        focal_length = lens['focal_length_mm']
+        aperture = lens['max_aperture']
+        lens_mount = lens['mount']
+        lens_sensor_coverage = lens['sensor_coverage']
 
         dof_mm = calculate_depth_of_field(focal_length, aperture, req.working_distance_mm)
 
@@ -2389,9 +1228,16 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
                 ]
 
         num_cameras_v, _ = calculate_cameras_for_area(req, hfov, vfov)
-        total_price = (camera_price + lens_price + lighting_price) * num_cameras_v
+        station_price = camera_price + lens_price + lighting_price
+        total_price = station_price * num_cameras_v
+        if station_price > station_budget:
+            skipped_budget += 1
+            continue
+        coverage_hfov, coverage_vfov = hfov, vfov
 
         variant_warnings = list(warnings) + fov_warnings + warnings_local
+        if lighting_decision != "not_needed" and lighting_price == 0:
+            variant_warnings.append(lighting_model)
         if lens is not None:
             compat = check_camera_lens_compatibility(camera, lens)
             if compat:
@@ -2431,14 +1277,27 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             lighting_power_w=round(lighting_power_w, 1),
             lighting_needed=(lighting_decision == "needed"),
             lighting_note=lighting_reason,
+            spectrum=camera.get("mono_color", ""),
             num_cameras=num_cameras_v,
             total_price_usd=round(total_price, 0),
-            budget_ok=total_price <= total_budget,
+            budget_ok=station_price <= station_budget,
             bandwidth_mbps=round(bandwidth_mbps, 0),
             bandwidth_ok=True,
             bandwidth_limit_mbps=round(bandwidth_limit, 0),
             warnings=variant_warnings,
         ))
+
+    if camera_options_list and not variants:
+        if skipped_no_lens:
+            warnings.append(
+                f"Для {skipped_no_lens} камер не найден объектив "
+                f"под крепление {req.preferred_mount.value} и покрытие FOV."
+            )
+        if skipped_budget:
+            warnings.append(
+                f"{skipped_budget} комплектов отброшены: цена станции выше бюджета "
+                f"${budget_limits[req.budget]:.0f}."
+            )
 
     # Перспектива
     if variants:
@@ -2453,6 +1312,10 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     if variants:
         num_cameras_actual, num_cameras_notes = calculate_cameras_for_area(
             req, variants[0].hfov_deg, variants[0].vfov_deg
+        )
+    elif coverage_hfov and coverage_vfov:
+        num_cameras_actual, num_cameras_notes = calculate_cameras_for_area(
+            req, coverage_hfov, coverage_vfov
         )
     else:
         num_cameras_actual, num_cameras_notes = req.num_cameras, ""
@@ -2472,6 +1335,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         fov_edge_far_mm=round(fov_far, 1),
         fov_center_mm=round(fov_center, 1),
         camera_tilt_deg=req.camera_tilt_deg,
+        required_width_px=req_w,
+        required_height_px=req_h,
         compatibility_notes=compatibility_notes,
         warnings=warnings,
     )
@@ -2627,8 +1492,14 @@ def format_recommendation_text(rec, req) -> str:
     lines.append(f"  Режим света: {req.lighting_mode}")
 
     lines.append(f"\n--- ОБЩИЕ ПАРАМЕТРЫ ---")
+    lines.append(
+        f"  Требуемое разрешение: {rec.required_width_px}×{rec.required_height_px} px"
+    )
     lines.append(f"  Требуемый FPS: {rec.fps_required}")
     lines.append(f"  Макс. выдержка: {rec.max_exposure_time_ms} мс")
+    lines.append(f"  Камер для зоны: {rec.num_cameras_actual}")
+    if rec.num_cameras_notes:
+        lines.append(f"  {rec.num_cameras_notes}")
 
     lines.append(f"\n--- РЕШЕНИЕ О СВЕТЕ ---")
     if rec.lighting_decision == "not_needed":
@@ -2643,7 +1514,7 @@ def format_recommendation_text(rec, req) -> str:
         lines.append(f"  Требуемая освещённость: {rec.required_illuminance_lux} лк")
         lines.append(f"  Тип: {rec.lighting_notes}")
 
-        lines.append(f"\n{'=' * 100}")
+    lines.append(f"\n{'=' * 100}")
     lines.append(f"ВАРИАНТЫ КОМПЛЕКТОВ ({len(rec.variants)})")
     lines.append(f"{'=' * 100}")
 
@@ -2654,13 +1525,15 @@ def format_recommendation_text(rec, req) -> str:
         lines.append("")
         lines.append("ВОЗМОЖНЫЕ ПРИЧИНЫ:")
 
-        # Проверяем требуемое разрешение
-        (req_w, req_h), _ = calculate_required_resolution(
-            req.fov_width_mm, req.fov_height_mm,
-            req.defect_size_mm, req.min_pixels_per_defect
-        )
+        req_w = rec.required_width_px
+        req_h = rec.required_height_px
+        if rec.warnings:
+            lines.append("ПРЕДУПРЕЖДЕНИЯ:")
+            for warning in rec.warnings:
+                lines.append(f"  - {warning}")
+            lines.append("")
 
-                # Максимум среди area-камер в базе
+        # Максимум среди area-камер в базе
         max_area_res_w = max(
             (c['resolution'][0] for c in CAMERA_DATABASE
              if c.get('type') != 'line'),
@@ -2680,7 +1553,6 @@ def format_recommendation_text(rec, req) -> str:
                          f"размер дефекта")
 
         # Проверяем FOV
-                # Проверяем FOV
         if req.defect_size_mm < 0.5:
             # Реальный максимум FOV = макс. разрешение / (пикс на мм)
             px_per_mm = req.min_pixels_per_defect / max(req.defect_size_mm, 0.001)
@@ -2748,10 +1620,11 @@ def format_recommendation_text(rec, req) -> str:
             f"{'Интерфейс':<10} "
             f"{'Трафик':<10} "
             f"{'Цена':<10} "
-            f"{'FOV':<4}"
+            f"{'FOV':<4} "
+            f"{'Цвет':<6}"
         )
         lines.append(header)
-        lines.append("-" * 100)
+        lines.append("-" * 110)
 
         for i, v in enumerate(group, 1):
             res_str = f"{v.resolution[0]}×{v.resolution[1]}"
@@ -2767,13 +1640,31 @@ def format_recommendation_text(rec, req) -> str:
                 f"{v.interface:<10} "
                 f"{f'{int(v.bandwidth_mbps)}M':<10} "
                 f"${v.total_price_usd:<9.0f} "
-                f"{fov_ok:<4}"
+                f"{fov_ok:<4} "
+                f"{v.spectrum:<6}"
             )
             lines.append(line)
+            lines.append(
+                f"     Объектив: {v.lens_model} | "
+                f"DOF {v.depth_of_field_mm:.1f} мм | "
+                f"камер {v.num_cameras}"
+            )
+            lines.append(
+                f"     Свет: {v.lighting_model} | "
+                f"FOV факт {v.actual_fov_width_mm:.0f}×{v.actual_fov_height_mm:.0f} мм"
+            )
+            for warning in v.warnings:
+                if warning not in rec.warnings:
+                    lines.append(f"     ! {warning}")
 
     print_group("МИНИМАЛЬНЫЙ ЗАПАС (до ×1.10)", group1, "🟢")
     print_group("УМЕРЕННЫЙ ЗАПАС (×1.11–1.20)", group2, "🟡")
     print_group("С ЗАПАСОМ (>×1.20)", group3, "🔴")
+
+    if rec.variants and rec.warnings:
+        lines.append("\nПРЕДУПРЕЖДЕНИЯ:")
+        for warning in rec.warnings:
+            lines.append(f"  - {warning}")
 
     lines.append("\n" + "=" * 100)
     return "\n".join(lines)
@@ -2851,17 +1742,28 @@ def export_to_csv(rec, req, filename="camera_recommendation.csv"):
         ["Тип задачи", req.task_type, ""],
         ["Решение о свете", rec.lighting_decision, ""],
         ["Обоснование света", rec.lighting_reason, ""],
+        ["Требуемое разрешение", f"{rec.required_width_px}x{rec.required_height_px}", "px"],
+        ["Камер для зоны", rec.num_cameras_actual, "шт"],
+        ["Заметки по зоне", rec.num_cameras_notes, ""],
     ]
+    for warning in rec.warnings:
+        rows.append(["Предупреждение", warning, ""])
 
     for i, v in enumerate(rec.variants):
         rows.append([f"--- ВАРИАНТ {i+1} ---", "", ""])
         rows.append(["Камера", v.camera_model, ""])
+        rows.append(["Спектр", v.spectrum, ""])
         rows.append(["Разрешение", f"{v.resolution[0]}x{v.resolution[1]}", "px"])
         rows.append(["FPS max", v.fps_max, "кадр/с"])
         rows.append(["Интерфейс", v.interface, ""])
         rows.append(["Трафик", f"{v.bandwidth_mbps:.0f}", "Мбит/с"])
+        rows.append(["Объектив", v.lens_model, ""])
+        rows.append(["DOF", v.depth_of_field_mm, "мм"])
         rows.append(["Свет", v.lighting_model, ""])
+        rows.append(["Камер в комплекте", v.num_cameras, "шт"])
         rows.append(["Итого", v.total_price_usd, "USD"])
+        for warning in v.warnings:
+            rows.append(["Предупреждение варианта", warning, ""])
 
     with open(filename, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f, delimiter=";")

@@ -1,14 +1,19 @@
 # Camera & Lighting Selector
 
-Camera & Lighting Selector — инструмент для проектирования промышленных CV-систем. 
-Подбирает камеру, объектив и освещение по требованиям заказчика (размер дефекта, FOV, скорость линии, материал, бюджет). 
-База: 40+ камер (Basler, FLIR, Cognex, Hikrobot, IDS, Balluff, Teledyne DALSA), 30+ объективов 
-(Computar, Kowa, Fujinon, Schneider), 50+ источников освещения (CCS, Advanced Illumination, Metaphase, Effilux, Smart Vision Lights). 
-Расчёт разрешения, motion blur, FPS, затвора, интерфейса, DOF, углов обзора, наклона и перспективы, мощности освещения. 
-Проверка совместимости, бюджета. Экспорт PDF/CSV, GUI на Gradio, CLI.
+Camera & Lighting Selector — инструмент для проектирования промышленных CV-систем.
+Подбирает камеру, объектив и освещение по требованиям заказчика (размер дефекта, FOV, скорость линии, материал, бюджет).
+База: промышленные камеры USB3/GigE (Hikrobot, Daheng Imaging, Basler China, Huaray, Wuxi Bopixel), объективы C/CS/M42 и источники освещения CCS / Advanced Illumination / Smart Vision Lights.
+Каталоги лежат в `data/cameras.json`, `data/lenses.json` и `data/lighting.json`.
+Расчёт разрешения идёт по фактическим пикселям FOV и дефекта, без подъёма до сетки «стандартных» сенсоров.
+Для контроля цвета подбираются только цветные камеры. Комплект без объектива или дороже бюджета в выдачу не попадает.
+Экспорт PDF/CSV, GUI на Gradio, CLI.
 
 # Установка зависимостей
-pip install fpdf2 gradio matplotlib
+pip install -r requirements.txt
+
+# Тесты
+pip install -r requirements-dev.txt
+python -m pytest tests -q
 
 # Без аргументов — подробная справка
 python check_camera.py
@@ -39,6 +44,3 @@ python check_camera.py --compare
 
 # Сравнение из файла
 python check_camera.py --compare-file configs.json
-
-# Сравнение из JSON-строки
-#python check_camera.py --compare-json '[{"name":"A","defect_size_mm":0.5}]'
