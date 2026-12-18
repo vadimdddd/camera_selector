@@ -50,10 +50,14 @@ def test_portrait_fov_uses_actual_height():
         make_req(fov_width_mm=200, fov_height_mm=400, defect_size_mm=0.5)
     )
     assert (rec.required_width_px, rec.required_height_px) == (1600, 3200)
-    assert rec.variants, "портрет 1600x3200 должен находить квадратные сенсоры"
+    assert rec.variants, "портрет 1600x3200 должен находить камеры"
+    assert any(v.rotated for v in rec.variants), "для портрета нужен поворот сенсора"
     for variant in rec.variants:
-        assert variant.resolution[0] >= 1600
-        assert variant.resolution[1] >= 3200
+        width, height = variant.resolution
+        if variant.rotated:
+            assert height >= 1600 and width >= 3200
+        else:
+            assert width >= 1600 and height >= 3200
 
 
 def test_color_defect_selects_only_color_cameras():
@@ -91,6 +95,7 @@ def test_report_shows_kit_fields():
     assert "Камер для зоны:" in text
     assert first.lens_model.split(" (")[0] in text
     assert "4000×2400" in text
+    assert "запас" in text
 
 
 def test_area_coverage_is_printed():
@@ -117,3 +122,21 @@ def test_catalogs_loaded_from_json():
     assert basler["a2A1920-51gmPRO-CN"]["sensor_format"] == '1/2.3"'
     assert basler["acA1920-40gm-CN"]["max_fps"] == 42
     assert '1/2.3"' in cc.SENSOR_WIDTH_MM
+
+
+def test_sensor_size_uses_pixel_and_resolution():
+    camera = {
+        "resolution": (2848, 2848),
+        "pixel_size_um": 2.74,
+        "sensor_format": '2/3"',
+        "type": "area",
+    }
+    width_mm, height_mm = cc.sensor_size_mm(camera)
+    assert abs(width_mm - 7.80352) < 1e-6
+    assert abs(height_mm - width_mm) < 1e-9
+
+
+def test_rotation_choice_for_portrait():
+    assert cc.choose_sensor_rotation(4096, 3000, 1600, 3200) is True
+    assert cc.choose_sensor_rotation(4096, 3000, 4000, 2400) is False
+    assert cc.choose_sensor_rotation(1920, 1200, 1600, 3200) is None

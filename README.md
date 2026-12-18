@@ -5,6 +5,7 @@ Camera & Lighting Selector — инструмент для проектиров�
 База: промышленные камеры USB3/GigE (Hikrobot, Daheng Imaging, Basler China, Huaray, Wuxi Bopixel), объективы C/CS/M42 и источники освещения CCS / Advanced Illumination / Smart Vision Lights.
 Каталоги лежат в `data/cameras.json`, `data/lenses.json` и `data/lighting.json`.
 Расчёт разрешения идёт по фактическим пикселям FOV и дефекта, без подъёма до сетки «стандартных» сенсоров.
+Для портретного FOV сенсор можно повернуть на 90°. Высота сенсора считается из размера пикселя и разрешения.
 Для контроля цвета подбираются только цветные камеры. Комплект без объектива или дороже бюджета в выдачу не попадает.
 Экспорт PDF/CSV, GUI на Gradio, CLI.
 

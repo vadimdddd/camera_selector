@@ -530,6 +530,9 @@ class CameraVariant:
     bandwidth_ok: bool = True
     bandwidth_limit_mbps: float = 0.0
     spectrum: str = ""
+    rotated: bool = False
+    fov_reserve_width_pct: float = 0.0
+    fov_reserve_height_pct: float = 0.0
     warnings: list = field(default_factory=list)
 
 
@@ -582,6 +585,32 @@ def calculate_required_resolution(fov_width_mm, fov_height_mm,
 def needs_color_camera(req) -> bool:
     """Цветная камера обязательна для контроля цвета."""
     return req.defect_type == DefectType.COLOR or req.contrast == Contrast.COLOR
+
+
+def sensor_size_mm(camera) -> tuple:
+    """Ширина и высота сенсора в мм: из пикселя и разрешения, иначе из формата."""
+    res_w, res_h = camera.get("resolution", (0, 0))
+    pixel_um = camera.get("pixel_size_um") or 0
+    if camera.get("type") != "line" and pixel_um > 0 and res_w > 0 and res_h > 0:
+        return res_w * pixel_um / 1000.0, res_h * pixel_um / 1000.0
+    width = SENSOR_WIDTH_MM.get(camera.get("sensor_format"), 6.4)
+    return width, width * SENSOR_HEIGHT_RATIO
+
+
+def choose_sensor_rotation(res_w, res_h, req_w, req_h):
+    """None — камера не проходит; False — без поворота; True — поворот на 90°."""
+    native_ok = res_w >= req_w and res_h >= req_h
+    rotated_ok = res_h >= req_w and res_w >= req_h
+    if not native_ok and not rotated_ok:
+        return None
+    if native_ok and not rotated_ok:
+        return False
+    if rotated_ok and not native_ok:
+        return True
+    req_ratio = req_w / max(req_h, 1)
+    native_err = abs((res_w / max(res_h, 1)) - req_ratio)
+    rotated_err = abs((res_h / max(res_w, 1)) - req_ratio)
+    return rotated_err < native_err
 
 
 def calculate_max_exposure_time(line_speed_mm_s, fov_width_mm,
@@ -836,7 +865,8 @@ def decide_lighting_needed(req, exposure_ms, ambient_lux):
 
 def select_camera_options(required_resolution, shutter_type,
                            fps_required, server_distance_m=3.0,
-                           preferred_type=None, require_color=False) -> list:
+                           preferred_type=None, require_color=False,
+                           allow_rotate=True) -> list:
     """Возвращает ВСЕ подходящие камеры с USB3/GigE, отсортированные по запасу."""
     req_w, req_h = required_resolution
     candidates = []
@@ -855,14 +885,24 @@ def select_camera_options(required_resolution, shutter_type,
         if server_distance_m > max_dist:
             continue
 
+        rotated = False
         if cam.get('type') == 'line':
             if res_w < req_w:
                 continue
             res_factor = res_w / req_w
         else:
-            if res_w < req_w or res_h < req_h:
+            rotation = choose_sensor_rotation(res_w, res_h, req_w, req_h)
+            if rotation is None:
                 continue
-            res_factor = min(res_w / req_w, res_h / req_h)
+            if rotation and not allow_rotate:
+                if res_w < req_w or res_h < req_h:
+                    continue
+                rotation = False
+            rotated = bool(rotation)
+            if rotated:
+                res_factor = min(res_h / req_w, res_w / req_h)
+            else:
+                res_factor = min(res_w / req_w, res_h / req_h)
 
         if cam['max_fps'] < fps_required:
             continue
@@ -880,6 +920,7 @@ def select_camera_options(required_resolution, shutter_type,
             'overall_factor': min(res_factor, fps_factor),
             'bandwidth_mbps': bandwidth,
             'bandwidth_limit_mbps': limit,
+            'rotated': rotated,
         })
 
     candidates.sort(key=lambda c: c['overall_factor'])
@@ -925,8 +966,12 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
                                preferred_mount='C', sensor_format='1/2"',
                                required_fov_width_mm=None,
                                required_fov_height_mm=None,
-                               working_distance_mm=None):
-    sensor_width = SENSOR_WIDTH_MM.get(sensor_format, 6.4)
+                               working_distance_mm=None,
+                               sensor_width_mm=None,
+                               sensor_height_mm=None):
+    sensor_width = sensor_width_mm or SENSOR_WIDTH_MM.get(sensor_format, 6.4)
+    sensor_height = sensor_height_mm or (sensor_width * SENSOR_HEIGHT_RATIO)
+    coverage_needed = max(sensor_width, sensor_height)
     candidates = []
 
     for lens in LENS_DATABASE:
@@ -935,7 +980,7 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
         if preferred_mount and lens['mount'] != preferred_mount:
             continue
         lens_coverage = SENSOR_WIDTH_MM.get(lens['sensor_coverage'], 0)
-        if lens_coverage < sensor_width:
+        if lens_coverage < coverage_needed:
             continue
         if lens['price_usd'] > budget_usd:
             continue
@@ -943,7 +988,6 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
                 # Проверка покрытия FOV (и по ширине, и по высоте)
         if required_fov_width_mm and working_distance_mm:
             f = lens['focal_length_mm']
-            sensor_height = sensor_width * SENSOR_HEIGHT_RATIO
 
             # Ширина
             hfov_rad = 2 * math.atan(sensor_width / (2 * f))
@@ -965,7 +1009,7 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
             if preferred_mount and lens['mount'] != preferred_mount:
                 continue
             lens_coverage = SENSOR_WIDTH_MM.get(lens['sensor_coverage'], 0)
-            if lens_coverage < sensor_width:
+            if lens_coverage < coverage_needed:
                 continue
             if lens['price_usd'] > budget_usd:
                 continue
@@ -1128,6 +1172,7 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         server_distance_m=req.server_distance_m,
         preferred_type='area',
         require_color=require_color,
+        allow_rotate=True,
     )
 
     if not camera_options_list:
@@ -1145,6 +1190,7 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         factor = entry['overall_factor']
         bandwidth_mbps = entry['bandwidth_mbps']
         bandwidth_limit = entry['bandwidth_limit_mbps']
+        rotated = bool(entry.get('rotated'))
 
         camera_model = f"{camera['vendor']} {camera['model']}"
         camera_price = camera['price_usd']
@@ -1152,9 +1198,12 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         camera_type = camera.get('type', 'area')
         camera_notes = camera.get('notes', '')
 
-        # Объектив
-        sensor_width_mm = SENSOR_WIDTH_MM.get(sensor_format, 6.4)
-        sensor_height_mm = sensor_width_mm * SENSOR_HEIGHT_RATIO
+        # Объектив: размер сенсора из пикселя, при повороте стороны меняются местами
+        native_w_mm, native_h_mm = sensor_size_mm(camera)
+        if rotated:
+            sensor_width_mm, sensor_height_mm = native_h_mm, native_w_mm
+        else:
+            sensor_width_mm, sensor_height_mm = native_w_mm, native_h_mm
         focal_length_target = calculate_focal_length(
             sensor_width_mm, req.working_distance_mm, req.fov_width_mm
         )
@@ -1176,6 +1225,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             required_fov_width_mm=req.fov_width_mm,
             required_fov_height_mm=req.fov_height_mm,
             working_distance_mm=req.working_distance_mm,
+            sensor_width_mm=sensor_width_mm,
+            sensor_height_mm=sensor_height_mm,
             )
 
         if lens is None:
@@ -1204,28 +1255,27 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         )
         fov_covers = (actual_fov_w >= req.fov_width_mm * 0.95 and
                       actual_fov_h >= req.fov_height_mm * 0.95)
+        fov_reserve_w = ((actual_fov_w / req.fov_width_mm) - 1.0) * 100.0
+        fov_reserve_h = ((actual_fov_h / req.fov_height_mm) - 1.0) * 100.0
 
-        # Проверка пропорций (landscape vs portrait)
+        # Проверка пропорций уже с учётом выбранного поворота сенсора
         req_ratio = req.fov_width_mm / max(req.fov_height_mm, 1)
         cam_res = camera['resolution']
-        cam_ratio = cam_res[0] / max(cam_res[1], 1)
+        oriented_w, oriented_h = (cam_res[1], cam_res[0]) if rotated else cam_res
+        cam_ratio = oriented_w / max(oriented_h, 1)
 
         ratio_diff = abs(req_ratio - cam_ratio)
         warnings_local = []
+        if rotated:
+            warnings_local.append(
+                f"Сенсор повёрнут на 90°: {cam_res[0]}×{cam_res[1]} → "
+                f"{oriented_w}×{oriented_h}."
+            )
         if ratio_diff > 0.3:
-            req_orient = "landscape" if req_ratio > 1 else "portrait"
-            cam_orient = "landscape" if cam_ratio > 1 else "portrait"
-            if req_orient != cam_orient:
-                warnings_local = [
-                    f"⚠ FOV {req.fov_width_mm:.0f}×{req.fov_height_mm:.0f} "
-                    f"({req_orient}), камера {cam_res[0]}×{cam_res[1]} "
-                    f"({cam_orient}). Поверните камеру на 90° или измените FOV."
-                ]
-            else:
-                warnings_local = [
-                    f"⚠ Пропорции FOV и сенсора различаются "
-                    f"({req_ratio:.2f} vs {cam_ratio:.2f})."
-                ]
+            warnings_local.append(
+                f"⚠ Пропорции FOV и сенсора различаются "
+                f"({req_ratio:.2f} vs {cam_ratio:.2f})."
+            )
 
         num_cameras_v, _ = calculate_cameras_for_area(req, hfov, vfov)
         station_price = camera_price + lens_price + lighting_price
@@ -1278,6 +1328,9 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             lighting_needed=(lighting_decision == "needed"),
             lighting_note=lighting_reason,
             spectrum=camera.get("mono_color", ""),
+            rotated=rotated,
+            fov_reserve_width_pct=round(fov_reserve_w, 1),
+            fov_reserve_height_pct=round(fov_reserve_h, 1),
             num_cameras=num_cameras_v,
             total_price_usd=round(total_price, 0),
             budget_ok=station_price <= station_budget,
@@ -1649,9 +1702,12 @@ def format_recommendation_text(rec, req) -> str:
                 f"DOF {v.depth_of_field_mm:.1f} мм | "
                 f"камер {v.num_cameras}"
             )
+            rotate_note = " | поворот 90°" if v.rotated else ""
             lines.append(
                 f"     Свет: {v.lighting_model} | "
-                f"FOV факт {v.actual_fov_width_mm:.0f}×{v.actual_fov_height_mm:.0f} мм"
+                f"FOV факт {v.actual_fov_width_mm:.0f}×{v.actual_fov_height_mm:.0f} мм | "
+                f"запас {v.fov_reserve_width_pct:+.0f}% / {v.fov_reserve_height_pct:+.0f}%"
+                f"{rotate_note}"
             )
             for warning in v.warnings:
                 if warning not in rec.warnings:
