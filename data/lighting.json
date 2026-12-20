@@ -5,7 +5,8 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 3.6,
     "price_usd": 250,
-    "notes": "74 мм. Мелкие детали."
+    "notes": "74 мм. Мелкие детали.",
+    "diameter_mm": 74
   },
   {
     "model": "LDR2-100-W",
@@ -13,7 +14,8 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 5.0,
     "price_usd": 320,
-    "notes": "100 мм. Стандарт."
+    "notes": "100 мм. Стандарт.",
+    "diameter_mm": 100
   },
   {
     "model": "LDR2-150-W",
@@ -21,7 +23,8 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 9.0,
     "price_usd": 500,
-    "notes": "150 мм. Крупные детали."
+    "notes": "150 мм. Крупные детали.",
+    "diameter_mm": 150
   },
   {
     "model": "LDR2-200-W",
@@ -29,7 +32,8 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 15.0,
     "price_usd": 750,
-    "notes": "200 мм."
+    "notes": "200 мм.",
+    "diameter_mm": 200
   },
   {
     "model": "DRL-100-W",
@@ -37,7 +41,8 @@
     "lighting_type": "Диффузный купол",
     "power_w": 8.0,
     "price_usd": 600,
-    "notes": "Блики 100 мм."
+    "notes": "Блики 100 мм.",
+    "diameter_mm": 100
   },
   {
     "model": "DRL-150-W",
@@ -45,7 +50,8 @@
     "lighting_type": "Диффузный купол",
     "power_w": 12.0,
     "price_usd": 850,
-    "notes": "Крупные зеркала."
+    "notes": "Крупные зеркала.",
+    "diameter_mm": 150
   },
   {
     "model": "DRL-200-W",
@@ -53,7 +59,8 @@
     "lighting_type": "Диффузный купол",
     "power_w": 18.0,
     "price_usd": 1100,
-    "notes": "Очень крупные зеркала."
+    "notes": "Очень крупные зеркала.",
+    "diameter_mm": 200
   },
   {
     "model": "LFL-100-W",
@@ -61,7 +68,8 @@
     "lighting_type": "Тёмное поле (низкоугловое)",
     "power_w": 6.0,
     "price_usd": 450,
-    "notes": "Царапины 100 мм."
+    "notes": "Царапины 100 мм.",
+    "length_mm": 100
   },
   {
     "model": "LFL-150-W",
@@ -69,7 +77,8 @@
     "lighting_type": "Тёмное поле (низкоугловое)",
     "power_w": 9.0,
     "price_usd": 600,
-    "notes": "Царапины 150 мм."
+    "notes": "Царапины 150 мм.",
+    "length_mm": 150
   },
   {
     "model": "BLP-100-W",
@@ -77,7 +86,9 @@
     "lighting_type": "Контровое (backlight)",
     "power_w": 10.0,
     "price_usd": 550,
-    "notes": "Силуэт 100 мм."
+    "notes": "Силуэт 100 мм.",
+    "width_mm": 100,
+    "height_mm": 100
   },
   {
     "model": "BLP-200-W",
@@ -85,7 +96,9 @@
     "lighting_type": "Контровое (backlight)",
     "power_w": 18.0,
     "price_usd": 900,
-    "notes": "Силуэт 200 мм."
+    "notes": "Силуэт 200 мм.",
+    "width_mm": 200,
+    "height_mm": 200
   },
   {
     "model": "CXL-100-W",
@@ -93,7 +106,8 @@
     "lighting_type": "Коаксиальное или диффузный купол",
     "power_w": 5.0,
     "price_usd": 500,
-    "notes": "Зеркала 100 мм."
+    "notes": "Зеркала 100 мм.",
+    "diameter_mm": 100
   },
   {
     "model": "CXL-150-W",
@@ -101,7 +115,8 @@
     "lighting_type": "Коаксиальное или диффузный купол",
     "power_w": 8.0,
     "price_usd": 750,
-    "notes": "Зеркала 150 мм."
+    "notes": "Зеркала 150 мм.",
+    "diameter_mm": 150
   },
   {
     "model": "RL-100",
@@ -109,7 +124,8 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 6.0,
     "price_usd": 280,
-    "notes": "Общий контроль."
+    "notes": "Общий контроль.",
+    "diameter_mm": 100
   },
   {
     "model": "DL-100",
@@ -117,7 +133,8 @@
     "lighting_type": "Диффузный купол",
     "power_w": 10.0,
     "price_usd": 700,
-    "notes": "Блики."
+    "notes": "Блики.",
+    "diameter_mm": 100
   },
   {
     "model": "LF-100",
@@ -125,7 +142,8 @@
     "lighting_type": "Тёмное поле (низкоугловое)",
     "power_w": 7.0,
     "price_usd": 500,
-    "notes": "Царапины."
+    "notes": "Царапины.",
+    "length_mm": 100
   },
   {
     "model": "BL-100",
@@ -133,7 +151,9 @@
     "lighting_type": "Контровое (backlight)",
     "power_w": 12.0,
     "price_usd": 650,
-    "notes": "Силуэт."
+    "notes": "Силуэт.",
+    "width_mm": 100,
+    "height_mm": 100
   },
   {
     "model": "SVL-RL-100",
@@ -141,7 +161,8 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 4.5,
     "price_usd": 180,
-    "notes": "Самый дешёвый."
+    "notes": "Самый дешёвый.",
+    "diameter_mm": 100
   },
   {
     "model": "SVL-DL-100",
@@ -149,7 +170,8 @@
     "lighting_type": "Диффузный купол",
     "power_w": 8.5,
     "price_usd": 500,
-    "notes": "Блики."
+    "notes": "Блики.",
+    "diameter_mm": 100
   },
   {
     "model": "SVL-LF-100",
@@ -157,7 +179,8 @@
     "lighting_type": "Тёмное поле (низкоугловое)",
     "power_w": 5.5,
     "price_usd": 380,
-    "notes": "Царапины."
+    "notes": "Царапины.",
+    "length_mm": 100
   },
   {
     "model": "SVL-BL-100",
@@ -165,7 +188,9 @@
     "lighting_type": "Контровое (backlight)",
     "power_w": 9.0,
     "price_usd": 450,
-    "notes": "Силуэт."
+    "notes": "Силуэт.",
+    "width_mm": 100,
+    "height_mm": 100
   },
   {
     "model": "PD3-5024-4-PI",
@@ -201,5 +226,100 @@
     "length_mm": 900,
     "price_usd": 1900,
     "notes": "Линейный свет 900 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LDR2-300-W",
+    "vendor": "CCS",
+    "lighting_type": "Кольцевое белое",
+    "power_w": 28.0,
+    "diameter_mm": 300,
+    "price_usd": 1100,
+    "notes": "Кольцо 300 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LBAR-300-W",
+    "vendor": "CCS",
+    "lighting_type": "Барный свет",
+    "power_w": 42.0,
+    "length_mm": 300,
+    "price_usd": 780,
+    "strobe": true,
+    "notes": "Барный свет 300 мм, допускается строб. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LBAR-600-W",
+    "vendor": "CCS",
+    "lighting_type": "Барный свет",
+    "power_w": 84.0,
+    "length_mm": 600,
+    "price_usd": 1350,
+    "strobe": true,
+    "notes": "Барный свет 600 мм, допускается строб. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LBAR-900-W",
+    "vendor": "CCS",
+    "lighting_type": "Барный свет",
+    "power_w": 126.0,
+    "length_mm": 900,
+    "price_usd": 1950,
+    "strobe": true,
+    "notes": "Барный свет 900 мм, допускается строб. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LFL-300-W",
+    "vendor": "CCS",
+    "lighting_type": "Тёмное поле (низкоугловое)",
+    "power_w": 24.0,
+    "length_mm": 300,
+    "price_usd": 980,
+    "notes": "Тёмное поле 300 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LFL-600-W",
+    "vendor": "CCS",
+    "lighting_type": "Тёмное поле (низкоугловое)",
+    "power_w": 48.0,
+    "length_mm": 600,
+    "price_usd": 1600,
+    "notes": "Тёмное поле 600 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "BLP-400-W",
+    "vendor": "CCS",
+    "lighting_type": "Контровое (backlight)",
+    "power_w": 36.0,
+    "width_mm": 400,
+    "height_mm": 300,
+    "price_usd": 1450,
+    "notes": "Контровой свет 400x300 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "BLP-600-W",
+    "vendor": "CCS",
+    "lighting_type": "Контровое (backlight)",
+    "power_w": 72.0,
+    "width_mm": 600,
+    "height_mm": 400,
+    "price_usd": 2100,
+    "notes": "Контровой свет 600x400 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "DRL-300-W",
+    "vendor": "CCS",
+    "lighting_type": "Диффузный купол",
+    "power_w": 32.0,
+    "diameter_mm": 300,
+    "price_usd": 1650,
+    "notes": "Купол 300 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "CXL-300-W",
+    "vendor": "CCS",
+    "lighting_type": "Коаксиальное или диффузный купол",
+    "power_w": 22.0,
+    "diameter_mm": 300,
+    "price_usd": 1500,
+    "notes": "Коаксиальный свет 300 мм. Мощность и цена ориентировочные."
   }
 ]

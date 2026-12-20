@@ -1,0 +1,43 @@
+[
+  {
+    "name": "Статика",
+    "defect_size_mm": 0.5,
+    "defect_type": "displacement",
+    "material": "metal",
+    "reflectivity": "semi_matte",
+    "contrast": "dark_on_light",
+    "fov_width_mm": 500,
+    "fov_height_mm": 300,
+    "working_distance_mm": 800,
+    "is_moving": false,
+    "line_speed_mm_s": 0,
+    "budget": "medium"
+  },
+  {
+    "name": "Линия",
+    "defect_size_mm": 0.5,
+    "defect_type": "displacement",
+    "material": "metal",
+    "reflectivity": "semi_matte",
+    "contrast": "dark_on_light",
+    "fov_width_mm": 500,
+    "fov_height_mm": 300,
+    "working_distance_mm": 800,
+    "is_moving": true,
+    "line_speed_mm_s": 1000,
+    "budget": "medium"
+  },
+  {
+    "name": "Цвет",
+    "defect_size_mm": 0.5,
+    "defect_type": "color",
+    "material": "plastic",
+    "reflectivity": "semi_matte",
+    "contrast": "color",
+    "fov_width_mm": 500,
+    "fov_height_mm": 300,
+    "working_distance_mm": 800,
+    "is_moving": false,
+    "budget": "medium"
+  }
+]

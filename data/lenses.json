@@ -367,5 +367,59 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 580,
     "notes": "35 мм M42."
+  },
+  {
+    "model": "Kowa LM50HC-SW",
+    "focal_length_mm": 50,
+    "max_aperture": 2.8,
+    "mount": "M72",
+    "sensor_coverage": "Medium Format",
+    "price_usd": 1450,
+    "notes": "50 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная."
+  },
+  {
+    "model": "Kowa LM60HC-SW",
+    "focal_length_mm": 60,
+    "max_aperture": 2.8,
+    "mount": "M72",
+    "sensor_coverage": "Medium Format",
+    "price_usd": 1580,
+    "notes": "60 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная."
+  },
+  {
+    "model": "Opto TC23009",
+    "type": "telecentric",
+    "magnification": 0.243,
+    "working_distance_mm": 65.3,
+    "focal_length_mm": 0,
+    "max_aperture": 8.0,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 1650,
+    "notes": "Телецентрик 0.243x, поле около 36 мм на 2/3\". Цена ориентировочная."
+  },
+  {
+    "model": "Opto TC23016",
+    "type": "telecentric",
+    "magnification": 0.128,
+    "working_distance_mm": 110.5,
+    "focal_length_mm": 0,
+    "max_aperture": 10.0,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 1890,
+    "notes": "Телецентрик 0.128x, поле около 69 мм на 2/3\". Цена ориентировочная."
+  },
+  {
+    "model": "Opto TC23024",
+    "type": "telecentric",
+    "magnification": 0.080,
+    "working_distance_mm": 176.0,
+    "focal_length_mm": 0,
+    "max_aperture": 11.0,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 2150,
+    "notes": "Телецентрик 0.080x, поле около 110 мм на 2/3\". Цена ориентировочная."
   }
 ]

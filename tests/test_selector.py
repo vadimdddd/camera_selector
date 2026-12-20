@@ -200,6 +200,94 @@ def test_m12_warns_about_missing_lenses():
     assert "M12" not in cc.AVAILABLE_LENS_MOUNTS
 
 
+def test_compare_file_example_exists():
+    path = ROOT / "configs.json"
+    assert path.is_file()
+    payload = __import__("json").loads(path.read_text(encoding="utf-8"))
+    assert len(payload) >= 3
+    rec = cc.select_camera_system(cc._requirements_from_dict(payload[0]))
+    assert rec.required_width_px == 4000
+
+
+def test_area_light_covers_fov():
+    req = make_req(lighting_mode="on")
+    rec = cc.select_camera_system(req)
+    assert rec.variants
+    for variant in rec.variants:
+        light = next(
+            item for item in cc.LIGHTING_DATABASE
+            if item["model"] in variant.lighting_model
+            and item.get("lighting_type") != "Контроллер строба"
+        )
+        assert cc.light_covers_fov(light, req.fov_width_mm, req.fov_height_mm)
+
+
+def test_moving_strobe_can_use_bar_light():
+    req = make_req(is_moving=True, line_speed_mm_s=1000)
+    rec = cc.select_camera_system(req)
+    assert rec.lighting_mode_used == "strobe"
+    assert rec.variants
+    assert rec.strobe_peak_available_w >= rec.strobe_peak_required_w
+    for variant in rec.variants:
+        light = next(
+            item for item in cc.LIGHTING_DATABASE
+            if item["model"] in variant.lighting_model
+            and item.get("lighting_type") != "Контроллер строба"
+        )
+        assert cc.light_covers_fov(light, req.fov_width_mm, req.fov_height_mm)
+
+
+def test_tilt_selects_telecentric_when_fov_fits():
+    req = make_req(
+        fov_width_mm=20,
+        fov_height_mm=15,
+        defect_size_mm=0.1,
+        camera_tilt_deg=15,
+        working_distance_mm=110,
+    )
+    rec = cc.select_camera_system(req)
+    assert rec.variants
+    assert any("телецентрик" in v.lens_model for v in rec.variants)
+
+
+def test_m72_line_camera_gets_m72_lens():
+    req = make_req(
+        scan_mode="line",
+        is_moving=True,
+        line_speed_mm_s=500,
+        fov_width_mm=300,
+        fov_height_mm=300,
+        preferred_mount=cc.LensMount.M42,
+    )
+    rec = cc.select_camera_system(req)
+    m72 = [v for v in rec.variants if "L5082MG170E" in v.camera_model]
+    assert m72, "камера M72 должна остаться в линейной выдаче"
+    assert all(v.lens_mount == "M72" for v in m72)
+    assert all("переходник" not in " ".join(v.warnings) for v in m72)
+
+
+def test_fov_split_uses_overlap():
+    req = make_req(defect_size_mm=0.05, overlap_pct=20)
+    rec = cc.select_camera_system(req)
+    assert rec.fov_split_w > 1 or rec.fov_split_h > 1
+    split_w, split_h, tile_w, tile_h, _, _ = cc.plan_fov_split(
+        req.fov_width_mm, req.fov_height_mm,
+        rec.required_width_px, rec.required_height_px, req.overlap_pct
+    )
+    if split_w > 1:
+        assert tile_w > req.fov_width_mm / split_w
+    if split_h > 1:
+        assert tile_h > req.fov_height_mm / split_h
+    assert rec.variants
+
+
+def test_min_ip_filters_catalog():
+    req = make_req(min_ip_rating=67)
+    rec = cc.select_camera_system(req)
+    assert rec.variants == []
+    assert any("IP67" in warning for warning in rec.warnings)
+
+
 def test_pdf_keeps_cyrillic(tmp_path):
     req = make_req()
     rec = cc.select_camera_system(req)
