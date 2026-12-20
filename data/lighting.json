@@ -166,5 +166,40 @@
     "power_w": 9.0,
     "price_usd": 450,
     "notes": "Силуэт."
+  },
+  {
+    "model": "PD3-5024-4-PI",
+    "vendor": "CCS",
+    "lighting_type": "Контроллер строба",
+    "power_w": 0,
+    "price_usd": 450,
+    "notes": "Контроллер импульсного света. Цена ориентировочная."
+  },
+  {
+    "model": "LNSP-300-W",
+    "vendor": "CCS",
+    "lighting_type": "Линейный свет",
+    "power_w": 28.0,
+    "length_mm": 300,
+    "price_usd": 900,
+    "notes": "Линейный свет 300 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LNSP-600-W",
+    "vendor": "CCS",
+    "lighting_type": "Линейный свет",
+    "power_w": 54.0,
+    "length_mm": 600,
+    "price_usd": 1400,
+    "notes": "Линейный свет 600 мм. Мощность и цена ориентировочные."
+  },
+  {
+    "model": "LNSP-900-W",
+    "vendor": "CCS",
+    "lighting_type": "Линейный свет",
+    "power_w": 80.0,
+    "length_mm": 900,
+    "price_usd": 1900,
+    "notes": "Линейный свет 900 мм. Мощность и цена ориентировочные."
   }
 ]

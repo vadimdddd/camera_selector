@@ -400,6 +400,8 @@ CAMERA_DATABASE = _dedup_cameras(
 )
 LENS_DATABASE = _load_json("lenses.json")
 LIGHTING_DATABASE = _load_json("lighting.json")
+CATALOG_META = _load_json("catalog_meta.json")
+AVAILABLE_LENS_MOUNTS = sorted({lens.get("mount") for lens in LENS_DATABASE if lens.get("mount")})
 
 
 # ==============================================================================
@@ -489,6 +491,7 @@ class CustomerRequirements:
     object_speed_mm_s: float = 0.0
     shift_ratio: float = 0.5
     lighting_mode: str = "auto"
+    scan_mode: str = "area"
 
 
 @dataclass
@@ -554,6 +557,15 @@ class CameraRecommendation:
     camera_tilt_deg: float = 0
     required_width_px: int = 0
     required_height_px: int = 0
+    lighting_mode_used: str = "continuous"
+    strobe_pulse_us: float = 0.0
+    strobe_duty_pct: float = 0.0
+    fov_split_w: int = 1
+    fov_split_h: int = 1
+    catalog_verified_on: str = ""
+    lighting_count: int = 1
+    strobe_peak_required_w: float = 0.0
+    strobe_peak_available_w: float = 0.0
     compatibility_notes: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
 
@@ -591,9 +603,11 @@ def sensor_size_mm(camera) -> tuple:
     """Ширина и высота сенсора в мм: из пикселя и разрешения, иначе из формата."""
     res_w, res_h = camera.get("resolution", (0, 0))
     pixel_um = camera.get("pixel_size_um") or 0
-    if camera.get("type") != "line" and pixel_um > 0 and res_w > 0 and res_h > 0:
-        return res_w * pixel_um / 1000.0, res_h * pixel_um / 1000.0
+    if pixel_um > 0 and res_w > 0 and res_h > 0:
+        return res_w * pixel_um / 1000.0, max(res_h, 1) * pixel_um / 1000.0
     width = SENSOR_WIDTH_MM.get(camera.get("sensor_format"), 6.4)
+    if width <= 0:
+        width = 6.4
     return width, width * SENSOR_HEIGHT_RATIO
 
 
@@ -980,7 +994,7 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
         if preferred_mount and lens['mount'] != preferred_mount:
             continue
         lens_coverage = SENSOR_WIDTH_MM.get(lens['sensor_coverage'], 0)
-        if lens_coverage < coverage_needed:
+        if sensor_format != 'Line' and lens_coverage < coverage_needed:
             continue
         if lens['price_usd'] > budget_usd:
             continue
@@ -1009,7 +1023,7 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
             if preferred_mount and lens['mount'] != preferred_mount:
                 continue
             lens_coverage = SENSOR_WIDTH_MM.get(lens['sensor_coverage'], 0)
-            if lens_coverage < coverage_needed:
+            if sensor_format != 'Line' and lens_coverage < coverage_needed:
                 continue
             if lens['price_usd'] > budget_usd:
                 continue
@@ -1035,18 +1049,50 @@ def select_lighting_from_database(lighting_type: str, required_power_w: float,
         candidates.append(light)
 
     if not candidates:
-        for light in LIGHTING_DATABASE:
-            if light['power_w'] < required_power_w:
-                continue
-            if light['price_usd'] > budget_usd:
-                continue
-            candidates.append(light)
-
-    if not candidates:
         return None
 
     candidates.sort(key=lambda x: x['power_w'])
     return candidates[0]
+
+
+def lights_of_type(lighting_type: str, budget_usd: float) -> list:
+    return [
+        light for light in LIGHTING_DATABASE
+        if light.get("lighting_type") == lighting_type
+        and light.get("price_usd", 0) <= budget_usd
+        and light.get("power_w", 0) > 0
+    ]
+
+
+def select_strobe_array(lighting_type: str, required_peak_w: float,
+                         budget_usd: float, overdrive: float):
+    """Подбирает один или несколько стробов, чтобы пиковая мощность закрыла расчёт."""
+    typed = lights_of_type(lighting_type, budget_usd)
+    if not typed:
+        return None, 0, 0.0
+
+    sufficient = [
+        light for light in typed
+        if light["power_w"] * overdrive >= required_peak_w
+        and light["price_usd"] <= budget_usd
+    ]
+    if sufficient:
+        sufficient.sort(key=lambda item: (item["power_w"], item["price_usd"]))
+        light = sufficient[0]
+        return light, 1, light["power_w"] * overdrive
+
+    typed.sort(key=lambda item: item["power_w"], reverse=True)
+    strongest = typed[0]
+    peak_one = strongest["power_w"] * overdrive
+    if peak_one <= 0:
+        return None, 0, 0.0
+    count = math.ceil(required_peak_w / peak_one)
+    if strongest["price_usd"] * count > budget_usd:
+        max_count = int(budget_usd // strongest["price_usd"])
+        if max_count <= 0:
+            return None, 0, 0.0
+        return strongest, max_count, peak_one * max_count
+    return strongest, count, peak_one * count
 
 
 def select_lighting_type(req):
@@ -1063,13 +1109,122 @@ def select_lighting_type(req):
     if req.defect_type in (DefectType.SCRATCH, DefectType.CHIP, DefectType.CRACK):
         return ("Тёмное поле (низкоугловое)",
                 "Низкоугловой свет подчёркивает неровности.")
-    if req.defect_type in (DefectType.MISSING, DefectType.DISPLACEMENT):
-        if req.contrast == Contrast.DARK_ON_LIGHT:
-            return ("Контровое (backlight)", "Обратная подсветка — силуэт.")
-        return ("Диффузный купол", "Равномерный свет без теней.")
+    if req.defect_type == DefectType.MISSING or req.material == Material.GLASS:
+        return ("Контровое (backlight)",
+                "Контровой свет для силуэта, отверстия или прозрачного объекта.")
+    if req.defect_type == DefectType.DISPLACEMENT:
+        return ("Кольцевое белое",
+                "Фронтальный свет для контроля положения и смещения.")
     if req.defect_type == DefectType.COLOR:
         return ("Кольцевое белое", "Белый свет для цветопередачи.")
     return ("Диффузный купол", "Стандартный вариант.")
+
+
+def select_lighting_type_for_scan(req):
+    if req.scan_mode == "line":
+        return ("Линейный свет",
+                "Линейный свет вдоль ширины ленты.")
+    return select_lighting_type(req)
+
+
+def max_continuous_power_w(lighting_type: str) -> float:
+    powers = [
+        light["power_w"]
+        for light in LIGHTING_DATABASE
+        if light.get("lighting_type") == lighting_type
+    ]
+    return max(powers) if powers else 0.0
+
+
+def needs_strobe(req, exposure_ms, lighting_power_w, lighting_type) -> bool:
+    """Строб нужен на короткой выдержке или если постоянного света нет в каталоге."""
+    if req.lighting_mode == "off":
+        return False
+    if req.scan_mode == "line":
+        return False
+    if req.is_moving and exposure_ms < 0.5:
+        return True
+    return lighting_power_w > max_continuous_power_w(lighting_type)
+
+
+def strobe_overdrive(pulse_s: float) -> float:
+    if pulse_s <= 0.0005:
+        return 5.0
+    if pulse_s <= 0.002:
+        return 3.0
+    return 2.0
+
+
+def select_line_light(fov_width_mm: float, required_power_w: float, budget_usd: float):
+    """Подбирает линейный свет не короче ширины ленты."""
+    typed = lights_of_type("Линейный свет", budget_usd)
+    if not typed:
+        return None, 0, 0.0, False
+
+    covering = [
+        light for light in typed
+        if light.get("length_mm", 0) + 1e-6 >= fov_width_mm
+    ]
+    pool = covering or typed
+    sufficient = [light for light in pool if light["power_w"] >= required_power_w]
+    if sufficient:
+        sufficient.sort(key=lambda item: (item.get("length_mm", 0), item["power_w"], item["price_usd"]))
+        light = sufficient[0]
+        return light, 1, light["power_w"], bool(covering)
+
+    pool.sort(key=lambda item: item["power_w"], reverse=True)
+    strongest = pool[0]
+    count = max(1, math.ceil(required_power_w / max(strongest["power_w"], 1e-6)))
+    if strongest["price_usd"] * count > budget_usd:
+        count = max(1, int(budget_usd // strongest["price_usd"]))
+    return strongest, count, strongest["power_w"] * count, bool(covering)
+
+
+def select_strobe_controller(budget_usd: float):
+    controllers = [
+        light for light in LIGHTING_DATABASE
+        if light.get("lighting_type") == "Контроллер строба"
+        and light.get("price_usd", 0) <= budget_usd
+    ]
+    if not controllers:
+        return None
+    controllers.sort(key=lambda item: item["price_usd"])
+    return controllers[0]
+
+
+def max_area_pixel_span():
+    long_side = 0
+    short_side = 0
+    for camera in CAMERA_DATABASE:
+        if camera.get("type") == "line":
+            continue
+        width, height = camera["resolution"]
+        long_side = max(long_side, max(width, height))
+        short_side = max(short_side, min(width, height))
+    return long_side, short_side
+
+
+def plan_fov_split(fov_width_mm, fov_height_mm, req_w, req_h):
+    """Делит поле, если одной area-камеры не хватает по пикселям."""
+    long_px, short_px = max_area_pixel_span()
+    if fov_width_mm >= fov_height_mm:
+        cap_w, cap_h = long_px, short_px
+    else:
+        cap_w, cap_h = short_px, long_px
+    split_w = max(1, math.ceil(req_w / max(cap_w, 1)))
+    split_h = max(1, math.ceil(req_h / max(cap_h, 1)))
+    tile_w = fov_width_mm / split_w
+    tile_h = fov_height_mm / split_h
+    tile_req_w = math.ceil(req_w / split_w)
+    tile_req_h = math.ceil(req_h / split_h)
+    return split_w, split_h, tile_w, tile_h, tile_req_w, tile_req_h
+
+
+def line_rate_hz(line_speed_mm_s, defect_size_mm, min_pixels_per_defect) -> float:
+    if line_speed_mm_s <= 0:
+        return 1000.0
+    pixel_mm = defect_size_mm / max(min_pixels_per_defect, 1)
+    return line_speed_mm_s / max(pixel_mm, 1e-6)
 
 
 # ==============================================================================
@@ -1089,20 +1244,47 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     if require_color:
         warnings.append("Для контроля цвета подбираются только цветные камеры.")
 
+    scan_mode = req.scan_mode if req.scan_mode in ("area", "line") else "area"
+    fov_split_w = 1
+    fov_split_h = 1
+    work_fov_w = req.fov_width_mm
+    work_fov_h = req.fov_height_mm
+    select_w, select_h = req_w, req_h
+
+    if scan_mode == "line":
+        select_h = 2
+        req_h = 2
+        warnings.append("Режим линейного сканера: камера закрывает ширину ленты, кадр собирается по ходу движения.")
+    else:
+        fov_split_w, fov_split_h, work_fov_w, work_fov_h, select_w, select_h = plan_fov_split(
+            req.fov_width_mm, req.fov_height_mm, req_w, req_h
+        )
+        if fov_split_w > 1 or fov_split_h > 1:
+            warnings.append(
+                f"Одной камеры не хватает по разрешению: поле делится на "
+                f"{fov_split_w}×{fov_split_h}, плитка {work_fov_w:.0f}×{work_fov_h:.0f} мм, "
+                f"{select_w}×{select_h} px."
+            )
+
     # Шаг 2: Выдержка
     max_exposure_s = calculate_max_exposure_time(
-        req.line_speed_mm_s, req.fov_width_mm, req_w
+        req.line_speed_mm_s, work_fov_w, select_w
     )
     max_exposure_ms = max_exposure_s * 1000
 
     # Шаг 3: FPS
-    fps_required = calculate_required_fps(
-        req, req.line_speed_mm_s, req.part_spacing_mm,
-        req.images_per_part, req.is_moving
-    )
+    if scan_mode == "line":
+        fps_required = line_rate_hz(
+            req.line_speed_mm_s, req.defect_size_mm, req.min_pixels_per_defect
+        )
+    else:
+        fps_required = calculate_required_fps(
+            req, req.line_speed_mm_s, req.part_spacing_mm,
+            req.images_per_part, req.is_moving
+        )
 
     # Шаг 4: Затвор
-    if req.is_moving and req.line_speed_mm_s > 0:
+    if scan_mode == "line" or (req.is_moving and req.line_speed_mm_s > 0):
         shutter_type = 'Global'
         shutter_text = "Global Shutter"
     else:
@@ -1115,6 +1297,12 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         req, max_exposure_ms, ambient_lux
     )
 
+    lighting_mode_used = "none"
+    strobe_pulse_us = 0.0
+    strobe_duty_pct = 0.0
+    lighting_count = 1
+    strobe_peak_required_w = 0.0
+    strobe_peak_available_w = 0.0
     if lighting_decision == "not_needed":
         lighting_type = "Рабочий свет цеха"
         lighting_model = "Не требуется"
@@ -1122,8 +1310,9 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         lighting_power_w = 0.0
         required_lux = 0
         lighting_notes = lighting_reason
+        lighting_count = 0
     else:
-        lighting_type, lighting_notes = select_lighting_type(req)
+        lighting_type, lighting_notes = select_lighting_type_for_scan(req)
         reflectivity_coef = REFLECTIVITY_COEFFICIENT.get(req.reflectivity.value, 0.4)
         sensor_sens = SENSOR_SENSITIVITY.get(
             'Global Shutter CMOS' if shutter_type == 'Global' else 'Rolling Shutter CMOS', 2.0
@@ -1132,7 +1321,11 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             ambient_lux, reflectivity_coef, sensor_sens, max_exposure_s, 1.4
         )
         required_lux = max(required_lux, 500.0)
-        coverage_area_m2 = (req.fov_width_mm / 1000) * (req.fov_height_mm / 1000)
+        if scan_mode == "line":
+            # Линейный свет освещает узкую полосу, а не всё поле кадра.
+            coverage_area_m2 = (work_fov_w / 1000.0) * 0.03
+        else:
+            coverage_area_m2 = (work_fov_w / 1000) * (work_fov_h / 1000)
         lighting_power_w = calculate_lighting_power(required_lux, coverage_area_m2)
 
         light_budget = {
@@ -1140,19 +1333,121 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             BudgetLevel.MEDIUM: 10000,
             BudgetLevel.HIGH: 100000,
         }[req.budget] * 0.2
-        light = select_lighting_from_database(
-            lighting_type, lighting_power_w, light_budget
-        )
-        if light:
-            lighting_model = f"{light['vendor']} {light['model']} ({light['power_w']} Вт)"
-            lighting_price = light['price_usd']
+        lighting_mode_used = "continuous"
+        strobe_pulse_us = 0.0
+        strobe_duty_pct = 0.0
+        lighting_count = 1
+        strobe_peak_required_w = 0.0
+        strobe_peak_available_w = 0.0
+        if needs_strobe(req, max_exposure_ms, lighting_power_w, lighting_type):
+            lighting_mode_used = "strobe"
+            pulse_s = max(max_exposure_s, 1e-6)
+            strobe_pulse_us = pulse_s * 1e6
+            strobe_duty_pct = min(100.0, pulse_s * max(fps_required, 1.0) * 100.0)
+            overdrive = strobe_overdrive(pulse_s)
+            if strobe_duty_pct > 10.0:
+                overdrive = min(overdrive, 1.5)
+                warnings.append(
+                    "Скважность строба выше 10%: допустимый перегруз светодиодов снижен."
+                )
+            strobe_peak_required_w = lighting_power_w
+            lighting_reason = (
+                f"{lighting_reason} Постоянный свет недостаточен, нужен строб: "
+                f"импульс {strobe_pulse_us:.0f} мкс, скважность {strobe_duty_pct:.2f}%, "
+                f"пик ~{strobe_peak_required_w:.0f} Вт."
+            )
+            controller = select_strobe_controller(light_budget)
+            light, lighting_count, strobe_peak_available_w = select_strobe_array(
+                lighting_type, strobe_peak_required_w, light_budget, overdrive
+            )
+            if light:
+                prefix = f"{lighting_count}× " if lighting_count > 1 else ""
+                lighting_model = (
+                    f"{prefix}{light['vendor']} {light['model']} "
+                    f"({light['power_w']} Вт, строб, пик {strobe_peak_available_w:.0f} Вт)"
+                )
+                lighting_price = light['price_usd'] * lighting_count
+                lighting_power_w = strobe_peak_available_w
+                if strobe_peak_available_w + 1e-6 < strobe_peak_required_w:
+                    warnings.append(
+                        f"Пик строба {strobe_peak_available_w:.0f} Вт меньше расчёта "
+                        f"{strobe_peak_required_w:.0f} Вт: нужна проверка яркости на образце."
+                    )
+                if controller:
+                    lighting_model += f" + {controller['vendor']} {controller['model']}"
+                    lighting_price += controller['price_usd']
+                else:
+                    warnings.append("Контроллер строба в каталоге не найден.")
+            else:
+                lighting_model = (
+                    f"Не найдено: постоянный свет ~{lighting_power_w:.0f} Вт, "
+                    f"строб ~{strobe_peak_required_w:.0f} Вт пик"
+                )
+                lighting_price = 0
+                warnings.append(
+                    "Постоянный свет для этой выдержки недостаточен, подходящий строб не найден."
+                )
+        elif scan_mode == "line":
+            required_line_power_w = lighting_power_w
+            light, lighting_count, available, length_ok = select_line_light(
+                work_fov_w, required_line_power_w, light_budget
+            )
+            if light:
+                prefix = f"{lighting_count}× " if lighting_count > 1 else ""
+                length_mm = light.get("length_mm", 0)
+                lighting_model = (
+                    f"{prefix}{light['vendor']} {light['model']} "
+                    f"({light['power_w']} Вт, {length_mm:.0f} мм)"
+                )
+                lighting_price = light['price_usd'] * lighting_count
+                lighting_power_w = available
+                if not length_ok:
+                    warnings.append(
+                        f"Линейный свет {length_mm:.0f} мм короче ширины ленты "
+                        f"{work_fov_w:.0f} мм."
+                    )
+                if available + 1e-6 < required_line_power_w:
+                    warnings.append(
+                        f"Каталожный линейный свет {available:.0f} Вт слабее расчёта "
+                        f"{required_line_power_w:.0f} Вт: нужна проверка яркости на образце."
+                    )
+            else:
+                lighting_model = f"Не найдено (нужно ~{lighting_power_w:.0f} Вт)"
+                lighting_price = 0
+                warnings.append("Подходящий линейный свет не найден.")
         else:
-            lighting_model = f"Не найдено (нужно ~{lighting_power_w:.0f} Вт)"
-            lighting_price = 0
+            light = select_lighting_from_database(
+                lighting_type, lighting_power_w, light_budget
+            )
+            if light is None:
+                typed = lights_of_type(lighting_type, light_budget)
+                if typed:
+                    typed.sort(key=lambda item: item["power_w"], reverse=True)
+                    strongest = typed[0]
+                    lighting_count = max(1, math.ceil(lighting_power_w / strongest["power_w"]))
+                    if strongest["price_usd"] * lighting_count > light_budget:
+                        lighting_count = max(1, int(light_budget // strongest["price_usd"]))
+                    light = strongest
+                    available = strongest["power_w"] * lighting_count
+                    if available + 1e-6 < lighting_power_w:
+                        warnings.append(
+                            f"Каталожный свет {available:.0f} Вт слабее расчёта "
+                            f"{lighting_power_w:.0f} Вт: нужна проверка яркости на образце."
+                        )
+            if light:
+                prefix = f"{lighting_count}× " if lighting_count > 1 else ""
+                lighting_model = (
+                    f"{prefix}{light['vendor']} {light['model']} ({light['power_w']} Вт)"
+                )
+                lighting_price = light['price_usd'] * lighting_count
+            else:
+                lighting_model = f"Не найдено (нужно ~{lighting_power_w:.0f} Вт)"
+                lighting_price = 0
+                warnings.append("Подходящий источник постоянного света не найден.")
 
     # Шаг 6: Интерфейс
     bit_depth = 8
-    bandwidth_required = calculate_bandwidth_mbps((req_w, req_h), fps_required, bit_depth)
+    bandwidth_required = calculate_bandwidth_mbps((select_w, select_h), fps_required, bit_depth)
     if bandwidth_required < 950:
         interface = "GigE Vision"
     else:
@@ -1167,12 +1462,13 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     total_budget = budget_limits[req.budget] * req.num_cameras
 
     # Шаг 8: Выбор камер
+    preferred_type = 'line' if scan_mode == 'line' else 'area'
     camera_options_list = select_camera_options(
-        (req_w, req_h), shutter_type, fps_required,
+        (select_w, select_h), shutter_type, fps_required,
         server_distance_m=req.server_distance_m,
-        preferred_type='area',
+        preferred_type=preferred_type,
         require_color=require_color,
-        allow_rotate=True,
+        allow_rotate=(scan_mode != 'line'),
     )
 
     if not camera_options_list:
@@ -1205,12 +1501,15 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         else:
             sensor_width_mm, sensor_height_mm = native_w_mm, native_h_mm
         focal_length_target = calculate_focal_length(
-            sensor_width_mm, req.working_distance_mm, req.fov_width_mm
+            sensor_width_mm, req.working_distance_mm, work_fov_w
         )
 
         preferred_mount = req.preferred_mount.value
         if camera_type == 'line':
             preferred_mount = 'M42'
+        if preferred_mount not in AVAILABLE_LENS_MOUNTS and camera_type != 'line':
+            skipped_no_lens += 1
+            continue
 
         station_budget = budget_limits[req.budget]
         if camera_price > station_budget:
@@ -1222,8 +1521,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             focal_length_target, lens_budget,
             preferred_mount=preferred_mount,
             sensor_format=sensor_format,
-            required_fov_width_mm=req.fov_width_mm,
-            required_fov_height_mm=req.fov_height_mm,
+            required_fov_width_mm=work_fov_w,
+            required_fov_height_mm=work_fov_h if scan_mode != 'line' else None,
             working_distance_mm=req.working_distance_mm,
             sensor_width_mm=sensor_width_mm,
             sensor_height_mm=sensor_height_mm,
@@ -1251,21 +1550,33 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
 
         actual_fov_w, actual_fov_h, fov_warnings = check_fov_coverage(
             hfov, vfov, req.working_distance_mm,
-            req.fov_width_mm, req.fov_height_mm
+            work_fov_w, work_fov_h
         )
-        fov_covers = (actual_fov_w >= req.fov_width_mm * 0.95 and
-                      actual_fov_h >= req.fov_height_mm * 0.95)
-        fov_reserve_w = ((actual_fov_w / req.fov_width_mm) - 1.0) * 100.0
-        fov_reserve_h = ((actual_fov_h / req.fov_height_mm) - 1.0) * 100.0
+        if scan_mode == 'line':
+            fov_warnings = [w for w in fov_warnings if "высоте" not in w]
+            fov_covers = actual_fov_w >= work_fov_w
+        else:
+            fov_covers = actual_fov_w >= work_fov_w and actual_fov_h >= work_fov_h
+        if not fov_covers:
+            fov_warnings.append(
+                f"Недобор FOV: факт {actual_fov_w:.0f}×{actual_fov_h:.0f} мм "
+                f"при требовании {work_fov_w:.0f}×{work_fov_h:.0f} мм."
+            )
+        fov_reserve_w = ((actual_fov_w / max(work_fov_w, 1e-6)) - 1.0) * 100.0
+        fov_reserve_h = 0.0 if scan_mode == 'line' else (
+            (actual_fov_h / max(work_fov_h, 1e-6)) - 1.0
+        ) * 100.0
 
         # Проверка пропорций уже с учётом выбранного поворота сенсора
-        req_ratio = req.fov_width_mm / max(req.fov_height_mm, 1)
+        req_ratio = work_fov_w / max(work_fov_h, 1)
         cam_res = camera['resolution']
         oriented_w, oriented_h = (cam_res[1], cam_res[0]) if rotated else cam_res
         cam_ratio = oriented_w / max(oriented_h, 1)
 
         ratio_diff = abs(req_ratio - cam_ratio)
         warnings_local = []
+        if scan_mode == 'line':
+            ratio_diff = 0
         if rotated:
             warnings_local.append(
                 f"Сенсор повёрнут на 90°: {cam_res[0]}×{cam_res[1]} → "
@@ -1277,7 +1588,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
                 f"({req_ratio:.2f} vs {cam_ratio:.2f})."
             )
 
-        num_cameras_v, _ = calculate_cameras_for_area(req, hfov, vfov)
+        area_cameras, _ = calculate_cameras_for_area(req, hfov, vfov)
+        num_cameras_v = max(area_cameras, 1) * fov_split_w * fov_split_h
         station_price = camera_price + lens_price + lighting_price
         total_price = station_price * num_cameras_v
         if station_price > station_budget:
@@ -1373,6 +1685,24 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     else:
         num_cameras_actual, num_cameras_notes = req.num_cameras, ""
 
+    if fov_split_w > 1 or fov_split_h > 1:
+        num_cameras_actual *= fov_split_w * fov_split_h
+        split_note = (
+            f"Дробление FOV {fov_split_w}×{fov_split_h}: "
+            f"плитка {work_fov_w:.0f}×{work_fov_h:.0f} мм."
+        )
+        num_cameras_notes = f"{num_cameras_notes} {split_note}".strip()
+
+    if req.camera_tilt_deg > 5:
+        warnings.append(
+            "Наклон больше 5°: для измерений лучше телецентрический объектив."
+        )
+    if req.preferred_mount.value not in AVAILABLE_LENS_MOUNTS and scan_mode != "line":
+        warnings.append(
+            f"В каталоге нет объективов {req.preferred_mount.value}. "
+            f"Доступны: {', '.join(AVAILABLE_LENS_MOUNTS)}."
+        )
+
     return CameraRecommendation(
         variants=variants,
         fps_required=round(fps_required, 1),
@@ -1390,6 +1720,15 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         camera_tilt_deg=req.camera_tilt_deg,
         required_width_px=req_w,
         required_height_px=req_h,
+        lighting_mode_used=lighting_mode_used,
+        strobe_pulse_us=round(strobe_pulse_us, 1),
+        strobe_duty_pct=round(strobe_duty_pct, 3),
+        fov_split_w=fov_split_w,
+        fov_split_h=fov_split_h,
+        catalog_verified_on=str(CATALOG_META.get("verified_on", "")),
+        lighting_count=lighting_count,
+        strobe_peak_required_w=round(strobe_peak_required_w, 1),
+        strobe_peak_available_w=round(strobe_peak_available_w, 1),
         compatibility_notes=compatibility_notes,
         warnings=warnings,
     )
@@ -1553,6 +1892,10 @@ def format_recommendation_text(rec, req) -> str:
     lines.append(f"  Камер для зоны: {rec.num_cameras_actual}")
     if rec.num_cameras_notes:
         lines.append(f"  {rec.num_cameras_notes}")
+    if rec.fov_split_w > 1 or rec.fov_split_h > 1:
+        lines.append(f"  Дробление FOV: {rec.fov_split_w}×{rec.fov_split_h}")
+    if rec.catalog_verified_on:
+        lines.append(f"  Каталог сверен: {rec.catalog_verified_on}")
 
     lines.append(f"\n--- РЕШЕНИЕ О СВЕТЕ ---")
     if rec.lighting_decision == "not_needed":
@@ -1566,6 +1909,15 @@ def format_recommendation_text(rec, req) -> str:
         lines.append(f"  Обоснование: {rec.lighting_reason}")
         lines.append(f"  Требуемая освещённость: {rec.required_illuminance_lux} лк")
         lines.append(f"  Тип: {rec.lighting_notes}")
+    if rec.lighting_mode_used == "strobe":
+        lines.append(
+            f"  Строб: импульс {rec.strobe_pulse_us:.0f} мкс, "
+            f"скважность {rec.strobe_duty_pct:.2f}%, "
+            f"пик {rec.strobe_peak_available_w:.0f} Вт "
+            f"при требовании {rec.strobe_peak_required_w:.0f} Вт"
+        )
+    if rec.lighting_count > 1:
+        lines.append(f"  Светильников: {rec.lighting_count}")
 
     lines.append(f"\n{'=' * 100}")
     lines.append(f"ВАРИАНТЫ КОМПЛЕКТОВ ({len(rec.variants)})")
@@ -1661,6 +2013,8 @@ def format_recommendation_text(rec, req) -> str:
     group3.sort(key=lambda v: v.total_price_usd)
 
     def print_group(title, group, emoji):
+        if not group:
+            return
         lines.append(f"\n{emoji} {title} ({len(group)} камер)")
         lines.append("-" * 100)
 
@@ -1681,7 +2035,7 @@ def format_recommendation_text(rec, req) -> str:
 
         for i, v in enumerate(group, 1):
             res_str = f"{v.resolution[0]}×{v.resolution[1]}"
-            fov_ok = "✓" if v.fov_covers_required else "⚠"
+            fov_ok = "да" if v.fov_covers_required else "мало"
             model_short = v.camera_model[:30]
 
             line = (
@@ -1703,10 +2057,19 @@ def format_recommendation_text(rec, req) -> str:
                 f"камер {v.num_cameras}"
             )
             rotate_note = " | поворот 90°" if v.rotated else ""
+            if v.camera_type == "line":
+                fov_text = (
+                    f"FOV факт {v.actual_fov_width_mm:.0f} мм по ширине | "
+                    f"запас {v.fov_reserve_width_pct:+.0f}%"
+                )
+            else:
+                fov_text = (
+                    f"FOV факт {v.actual_fov_width_mm:.0f}×{v.actual_fov_height_mm:.0f} мм | "
+                    f"запас {v.fov_reserve_width_pct:+.0f}% / {v.fov_reserve_height_pct:+.0f}%"
+                )
             lines.append(
                 f"     Свет: {v.lighting_model} | "
-                f"FOV факт {v.actual_fov_width_mm:.0f}×{v.actual_fov_height_mm:.0f} мм | "
-                f"запас {v.fov_reserve_width_pct:+.0f}% / {v.fov_reserve_height_pct:+.0f}%"
+                f"{fov_text}"
                 f"{rotate_note}"
             )
             for warning in v.warnings:
@@ -1734,46 +2097,92 @@ def print_recommendation(rec, req):
 # РАЗДЕЛ 10: ЭКСПОРТ PDF
 # ==============================================================================
 
+def _pdf_font_path():
+    candidates = [
+        DATA_DIR / "fonts" / "DejaVuSans.ttf",
+        Path(r"C:\Windows\Fonts\DejaVuSans.ttf"),
+        Path(r"C:\Windows\Fonts\arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
 def export_to_pdf(rec, req, filename="camera_recommendation.pdf",
                    plot_filename=None):
     if not PDF_AVAILABLE:
         print("PDF не создан: fpdf2 не установлена.")
         return
 
+    font_path = _pdf_font_path()
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_font("Arial", "B", 16)
-    pdf.cell(0, 10, "Camera & Lighting Recommendation", ln=True, align="C")
+    if font_path:
+        pdf.add_font("Report", "", str(font_path))
+        pdf.add_font("Report", "B", str(font_path))
+        title_font = ("Report", "B", 16)
+        head_font = ("Report", "B", 12)
+        body_font = ("Report", "", 10)
+    else:
+        title_font = ("Arial", "B", 16)
+        head_font = ("Arial", "B", 12)
+        body_font = ("Arial", "", 10)
+
+    pdf.set_font(*title_font)
+    pdf.cell(0, 10, "Рекомендация по камере, объективу и освещению", align="C",
+             new_x="LMARGIN", new_y="NEXT")
     pdf.ln(5)
 
     def section(title, items):
-        pdf.set_font("Arial", "B", 12)
-        pdf.cell(0, 8, title, ln=True)
-        pdf.set_font("Arial", "", 10)
+        pdf.set_font(*head_font)
+        pdf.cell(0, 8, title, new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font(*body_font)
         for item in items:
-            safe = str(item).encode('latin-1', 'replace').decode('latin-1')
-            pdf.cell(0, 6, safe, ln=True)
+            text = str(item)
+            if not font_path:
+                text = text.encode("latin-1", "replace").decode("latin-1")
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(pdf.epw, 6, text)
         pdf.ln(3)
 
-    section("Requirements", [
-        f"Object: {req.defect_size_mm} mm, {req.defect_type.value}",
-        f"FOV: {req.fov_width_mm}x{req.fov_height_mm} mm",
-        f"Working distance: {req.working_distance_mm} mm",
-        f"Task: {req.task_type}",
-        f"Lighting: {rec.lighting_decision}",
+    section("Требования", [
+        f"Объект: {req.defect_size_mm} мм, {req.defect_type.value}",
+        f"FOV: {req.fov_width_mm}x{req.fov_height_mm} мм",
+        f"Рабочая дистанция: {req.working_distance_mm} мм",
+        f"Задача: {req.task_type}, режим {req.scan_mode}",
+        f"Разрешение: {rec.required_width_px}x{rec.required_height_px} px",
+        f"Камер: {rec.num_cameras_actual}",
     ])
 
-    section("Lighting Decision", [
-        f"Decision: {rec.lighting_decision}",
-        f"Reason: {rec.lighting_reason}",
-    ])
+    lighting_items = [
+        f"Решение: {rec.lighting_decision}",
+        f"Обоснование: {rec.lighting_reason}",
+    ]
+    if rec.lighting_mode_used == "strobe":
+        lighting_items.append(
+            f"Строб: {rec.strobe_pulse_us:.0f} мкс, скважность {rec.strobe_duty_pct:.2f}%, "
+            f"пик {rec.strobe_peak_available_w:.0f} Вт "
+            f"при требовании {rec.strobe_peak_required_w:.0f} Вт"
+        )
+    if rec.lighting_count > 1:
+        lighting_items.append(f"Светильников: {rec.lighting_count}")
+    section("Свет", lighting_items)
 
     for i, v in enumerate(rec.variants[:5]):
-        section(f"Variant {i+1}", [
-            f"Camera: {v.camera_model}",
-            f"Lens: {v.lens_model}",
-            f"Total: ${v.total_price_usd:.0f}",
+        price = f"${v.total_price_usd:.0f}"
+        section(f"Вариант {i+1}", [
+            f"Камера: {v.camera_model}",
+            f"Объектив: {v.lens_model}",
+            f"DOF: {v.depth_of_field_mm} мм",
+            f"Свет: {v.lighting_model}",
+            f"FOV: {v.actual_fov_width_mm}x{v.actual_fov_height_mm} мм",
+            f"Итого: {price}",
         ])
+
+    if rec.warnings:
+        section("Предупреждения", rec.warnings)
 
     if plot_filename and os.path.exists(plot_filename):
         pdf.add_page()
@@ -1801,6 +2210,13 @@ def export_to_csv(rec, req, filename="camera_recommendation.csv"):
         ["Требуемое разрешение", f"{rec.required_width_px}x{rec.required_height_px}", "px"],
         ["Камер для зоны", rec.num_cameras_actual, "шт"],
         ["Заметки по зоне", rec.num_cameras_notes, ""],
+        ["Режим света", rec.lighting_mode_used, ""],
+        ["Импульс строба", rec.strobe_pulse_us, "мкс"],
+        ["Светильников", rec.lighting_count, "шт"],
+        ["Пик строба, расчёт", rec.strobe_peak_required_w, "Вт"],
+        ["Пик строба, каталог", rec.strobe_peak_available_w, "Вт"],
+        ["Дробление FOV", f"{rec.fov_split_w}x{rec.fov_split_h}", ""],
+        ["Каталог сверен", rec.catalog_verified_on, ""],
     ]
     for warning in rec.warnings:
         rows.append(["Предупреждение", warning, ""])
@@ -1844,7 +2260,7 @@ def build_gradio_interface():
              line_speed_mm_s, part_spacing_mm, images_per_part, is_moving,
              min_pixels_per_defect, ambient_light, budget, num_cameras,
              preferred_mount, camera_tilt_deg, server_distance_m,
-             task_type, object_speed, shift_ratio, lighting_mode) = args
+             task_type, object_speed, shift_ratio, lighting_mode, scan_mode) = args
 
             req = CustomerRequirements(
                 defect_size_mm=float(defect_size_mm),
@@ -1870,6 +2286,7 @@ def build_gradio_interface():
                 object_speed_mm_s=float(object_speed),
                 shift_ratio=float(shift_ratio),
                 lighting_mode=lighting_mode,
+                scan_mode=scan_mode,
             )
             rec = select_camera_system(req)
             return format_recommendation_text(rec, req)
@@ -1911,8 +2328,8 @@ def build_gradio_interface():
                 budget = gr.Dropdown(choices=[b.value for b in BudgetLevel],
                                      label="Бюджет", value=BudgetLevel.MEDIUM.value)
                 num_cam = gr.Number(label="Камер", value=1)
-                preferred_mount = gr.Dropdown(choices=[m.value for m in LensMount],
-                                              label="Крепление", value=LensMount.C.value)
+                preferred_mount = gr.Dropdown(choices=AVAILABLE_LENS_MOUNTS,
+                                              label="Крепление", value="C")
                 tilt = gr.Number(label="Наклон (°)", value=0.0)
                 server_dist = gr.Number(label="Сервер (м)", value=3.0)
 
@@ -1924,6 +2341,8 @@ def build_gradio_interface():
                 shift_ratio = gr.Number(label="Смещение (доля)", value=0.3)
                 lighting_mode = gr.Dropdown(choices=["auto", "on", "off"],
                                             label="Режим света", value="auto")
+                scan_mode = gr.Dropdown(choices=["area", "line"],
+                                        label="Режим камеры", value="area")
 
         btn = gr.Button("Рассчитать", variant="primary")
         output = gr.Textbox(label="Результат", lines=60)
@@ -1933,7 +2352,8 @@ def build_gradio_interface():
                           fov_w, fov_h, working_dist, line_speed, part_spacing,
                           images_per_part, is_moving, min_px, ambient, budget,
                           num_cam, preferred_mount, tilt, server_dist,
-                          task_type, object_speed, shift_ratio, lighting_mode],
+                          task_type, object_speed, shift_ratio, lighting_mode,
+                          scan_mode],
                   outputs=output)
 
     return interface
@@ -1976,7 +2396,9 @@ def parse_args():
                         choices=["low", "medium", "high"])
     parser.add_argument("--num-cameras", type=int, default=1)
     parser.add_argument("--mount", type=str, default="C",
-                        choices=["C", "CS", "M12", "M42", "M58", "F"])
+                        choices=AVAILABLE_LENS_MOUNTS or ["C", "CS", "M42"])
+    parser.add_argument("--scan-mode", type=str, default="area",
+                        choices=["area", "line"])
     parser.add_argument("--tilt", type=float, default=0.0)
     parser.add_argument("--server-distance", type=float, default=3.0)
     parser.add_argument("--total-area-width", type=float, default=0)
@@ -1993,6 +2415,9 @@ def parse_args():
     parser.add_argument("--csv", action="store_true")
     parser.add_argument("--plots", action="store_true")
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--compare", action="store_true")
+    parser.add_argument("--compare-file", type=str, default="")
+    parser.add_argument("--compare-json", type=str, default="")
 
     return parser.parse_args()
 
@@ -2079,6 +2504,7 @@ def args_to_requirements(args) -> CustomerRequirements:
         object_speed_mm_s=args.object_speed,
         shift_ratio=args.shift_ratio,
         lighting_mode=args.lighting,
+        scan_mode=args.scan_mode,
     )
 
 
@@ -2099,6 +2525,57 @@ def run_single_mode(args):
         export_to_csv(rec, req)
 
 
+def _requirements_from_dict(item) -> CustomerRequirements:
+    return CustomerRequirements(
+        defect_size_mm=float(item.get("defect_size_mm", 0.5)),
+        defect_type=map_defect_type(item.get("defect_type", "displacement")),
+        material=map_material(item.get("material", "metal")),
+        reflectivity=map_reflectivity(item.get("reflectivity", "semi_matte")),
+        contrast=map_contrast(item.get("contrast", "dark_on_light")),
+        fov_width_mm=float(item.get("fov_width_mm", 500)),
+        fov_height_mm=float(item.get("fov_height_mm", 300)),
+        working_distance_mm=float(item.get("working_distance_mm", 800)),
+        line_speed_mm_s=float(item.get("line_speed_mm_s", 0)),
+        part_spacing_mm=float(item.get("part_spacing_mm", 200)),
+        images_per_part=int(item.get("images_per_part", 1)),
+        is_moving=bool(item.get("is_moving", False)),
+        min_pixels_per_defect=int(item.get("min_pixels_per_defect", 4)),
+        ambient_light=item.get("ambient_light", "обычный цех"),
+        budget=map_budget(item.get("budget", "medium")),
+        num_cameras=int(item.get("num_cameras", 1)),
+        preferred_mount=map_mount(item.get("mount", "C")),
+        camera_tilt_deg=float(item.get("camera_tilt_deg", 0)),
+        server_distance_m=float(item.get("server_distance_m", 3)),
+        task_type=item.get("task_type", "inspection"),
+        object_speed_mm_s=float(item.get("object_speed_mm_s", 0)),
+        shift_ratio=float(item.get("shift_ratio", 0.3)),
+        lighting_mode=item.get("lighting_mode", "auto"),
+        scan_mode=item.get("scan_mode", "area"),
+    )
+
+
+def run_compare_mode(args):
+    configs = []
+    names = []
+    if args.compare_json:
+        payload = json.loads(args.compare_json)
+    elif args.compare_file:
+        with open(args.compare_file, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    else:
+        payload = [
+            {"name": "Статика", "is_moving": False, "line_speed_mm_s": 0},
+            {"name": "Линия", "is_moving": True, "line_speed_mm_s": 1000},
+            {"name": "Цвет", "defect_type": "color", "contrast": "color"},
+        ]
+    for index, item in enumerate(payload, 1):
+        names.append(item.get("name", f"Сцена {index}"))
+        req = _requirements_from_dict(item)
+        configs.append(select_camera_system(req))
+    print(compare_configurations(configs, names))
+    export_comparison_to_csv(configs, names)
+
+
 def main():
     args = parse_args()
 
@@ -2107,6 +2584,10 @@ def main():
             interface = build_gradio_interface()
             if interface:
                 interface.launch()
+        return
+
+    if args.compare or args.compare_file or args.compare_json:
+        run_compare_mode(args)
         return
 
     run_single_mode(args)

@@ -6,6 +6,8 @@ Camera & Lighting Selector — инструмент для проектиров�
 Каталоги лежат в `data/cameras.json`, `data/lenses.json` и `data/lighting.json`.
 Расчёт разрешения идёт по фактическим пикселям FOV и дефекта, без подъёма до сетки «стандартных» сенсоров.
 Для портретного FOV сенсор можно повернуть на 90°. Высота сенсора считается из размера пикселя и разрешения.
+На короткой выдержке калькулятор переключает свет на строб и сверяет пиковую мощность с каталогом. Если одной камеры не хватает по пикселям, поле дробится на несколько камер.
+Линейный сканер включается флагом `--scan-mode line` и подбирает линейный свет по ширине ленты.
 Для контроля цвета подбираются только цветные камеры. Комплект без объектива или дороже бюджета в выдачу не попадает.
 Экспорт PDF/CSV, GUI на Gradio, CLI.
 
@@ -39,6 +41,12 @@ python check_camera.py --defect-size 0.3 --defect-type scratch \
 
 # GUI
 python check_camera.py --gui
+
+# Линейный сканер
+python check_camera.py --scan-mode line --mount M42 --defect-size 0.5 --defect-type displacement \
+  --material metal --reflectivity semi_matte --contrast dark_on_light \
+  --fov-width 300 --fov-height 300 --working-distance 800 \
+  --line-speed 500 --is-moving
 
 # Сравнение
 python check_camera.py --compare

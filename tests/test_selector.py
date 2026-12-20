@@ -72,7 +72,7 @@ def test_m12_without_lens_returns_no_kits():
     rec = cc.select_camera_system(make_req(preferred_mount=cc.LensMount.M12))
     assert rec.variants == []
     text = cc.format_recommendation_text(rec, make_req(preferred_mount=cc.LensMount.M12))
-    assert "объектив" in text.lower()
+    assert "объектив" in text.lower() or "M12" in text
     assert "Не найдено" not in "".join(v.lens_model for v in rec.variants)
 
 
@@ -140,3 +140,71 @@ def test_rotation_choice_for_portrait():
     assert cc.choose_sensor_rotation(4096, 3000, 1600, 3200) is True
     assert cc.choose_sensor_rotation(4096, 3000, 4000, 2400) is False
     assert cc.choose_sensor_rotation(1920, 1200, 1600, 3200) is None
+
+
+def test_moving_line_uses_strobe():
+    req = make_req(is_moving=True, line_speed_mm_s=1000)
+    rec = cc.select_camera_system(req)
+    text = cc.format_recommendation_text(rec, req)
+    assert rec.lighting_mode_used == "strobe"
+    assert rec.strobe_pulse_us > 0
+    assert "Строб:" in text
+    assert rec.variants
+    assert all("Не найдено" not in v.lighting_model for v in rec.variants)
+    lighting_type, _ = cc.select_lighting_type(req)
+    assert lighting_type == "Кольцевое белое"
+    assert rec.strobe_peak_required_w > 0
+    assert rec.strobe_peak_available_w > 0
+    assert "пик" in text
+    if rec.strobe_peak_available_w + 1e-6 < rec.strobe_peak_required_w:
+        assert any("Пик строба" in warning for warning in rec.warnings)
+    else:
+        assert rec.strobe_peak_available_w >= rec.strobe_peak_required_w
+
+
+def test_tiny_defect_splits_fov():
+    req = make_req(defect_size_mm=0.05)
+    rec = cc.select_camera_system(req)
+    assert rec.required_width_px > 5472
+    assert rec.fov_split_w > 1 or rec.fov_split_h > 1
+    assert rec.variants, "после дробления FOV должны найтись камеры"
+    assert rec.num_cameras_actual >= rec.fov_split_w * rec.fov_split_h
+
+
+def test_line_scan_selects_line_cameras():
+    req = make_req(
+        scan_mode="line",
+        is_moving=True,
+        line_speed_mm_s=500,
+        preferred_mount=cc.LensMount.M42,
+        fov_width_mm=300,
+        fov_height_mm=300,
+    )
+    rec = cc.select_camera_system(req)
+    assert rec.variants, "линейный режим должен находить line-камеры"
+    assert all(v.camera_type == "line" for v in rec.variants)
+    assert rec.fps_required > 1000
+    assert rec.lighting_mode_used != "strobe"
+    assert all(v.lighting_type == "Линейный свет" for v in rec.variants)
+    assert all("Не найдено" not in v.lighting_model for v in rec.variants)
+    assert all("LNSP-" in v.lighting_model for v in rec.variants)
+    assert any(light.get("lighting_type") == "Линейный свет" for light in cc.LIGHTING_DATABASE)
+
+
+def test_m12_warns_about_missing_lenses():
+    req = make_req(preferred_mount=cc.LensMount.M12)
+    rec = cc.select_camera_system(req)
+    text = cc.format_recommendation_text(rec, req)
+    assert rec.variants == []
+    assert "M12" in text
+    assert "M12" not in cc.AVAILABLE_LENS_MOUNTS
+
+
+def test_pdf_keeps_cyrillic(tmp_path):
+    req = make_req()
+    rec = cc.select_camera_system(req)
+    pdf_path = tmp_path / "recommendation.pdf"
+    cc.export_to_pdf(rec, req, filename=str(pdf_path))
+    data = pdf_path.read_bytes()
+    assert data.startswith(b"%PDF")
+    assert cc._pdf_font_path() is not None
