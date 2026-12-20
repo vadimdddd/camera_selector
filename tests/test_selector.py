@@ -191,6 +191,7 @@ def test_line_scan_selects_line_cameras():
     assert all("Не найдено" not in v.lighting_model for v in rec.variants)
     assert all("LNSP-" in v.lighting_model for v in rec.variants)
     assert all("строб" in v.lighting_model for v in rec.variants)
+    assert all(v.actual_fov_width_mm <= req.fov_width_mm * 1.25 for v in rec.variants)
     assert any(light.get("lighting_type") == "Линейный свет" for light in cc.LIGHTING_DATABASE)
 
 
@@ -237,6 +238,7 @@ def test_moving_strobe_can_use_bar_light():
             if item["model"] in variant.lighting_model
             and item.get("lighting_type") != "Контроллер строба"
         )
+        assert light.get("strobe")
         assert cc.light_covers_fov(light, req.fov_width_mm, req.fov_height_mm)
 
 
@@ -253,6 +255,20 @@ def test_tilt_selects_telecentric_when_fov_fits():
     assert any("телецентрик" in v.lens_model for v in rec.variants)
 
 
+def test_telecentric_requires_matching_working_distance():
+    req = make_req(
+        fov_width_mm=20,
+        fov_height_mm=15,
+        defect_size_mm=0.1,
+        camera_tilt_deg=15,
+        working_distance_mm=800,
+    )
+    rec = cc.select_camera_system(req)
+    assert rec.variants
+    assert all("телецентрик" not in v.lens_model for v in rec.variants)
+    assert any("телецентрический объектив" in warning for warning in rec.warnings)
+
+
 def test_m72_line_camera_gets_m72_lens():
     req = make_req(
         scan_mode="line",
@@ -267,6 +283,7 @@ def test_m72_line_camera_gets_m72_lens():
     assert m72, "камера M72 должна остаться в линейной выдаче"
     assert all(v.lens_mount == "M72" for v in m72)
     assert all("переходник" not in " ".join(v.warnings) for v in m72)
+    assert all(v.actual_fov_width_mm <= req.fov_width_mm * 1.25 for v in m72)
 
 
 def test_fov_split_uses_overlap():
@@ -304,6 +321,24 @@ def test_mirror_large_fov_keeps_diffuse_light():
     assert all(v.lighting_type == "Коаксиальное или диффузный купол" for v in rec.variants)
     assert all("LBAR-" not in v.lighting_model for v in rec.variants)
     assert all("CXL-600" in v.lighting_model or "DRL-600" in v.lighting_model for v in rec.variants)
+
+
+def test_half_ms_exposure_uses_strobe():
+    req = make_req(
+        defect_size_mm=2.0,
+        defect_type=cc.DefectType.MISSING,
+        reflectivity=cc.Reflectivity.MIRROR,
+        lighting_mode="on",
+        is_moving=True,
+        line_speed_mm_s=1000,
+    )
+    rec = cc.select_camera_system(req)
+    assert rec.max_exposure_time_ms == 0.5
+    assert rec.lighting_mode_used == "strobe"
+    assert rec.variants
+    assert all(v.lighting_type == "Коаксиальное или диффузный купол" for v in rec.variants)
+    assert all("LBAR-" not in v.lighting_model for v in rec.variants)
+    assert any("стробоскопического светильника" in warning for warning in rec.warnings)
 
 
 def test_kits_require_lens_fov_coverage():

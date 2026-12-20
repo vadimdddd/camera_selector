@@ -369,6 +369,33 @@
     "notes": "35 мм M42."
   },
   {
+    "model": "Kowa LM50XC",
+    "focal_length_mm": 50,
+    "max_aperture": 2.0,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 650,
+    "notes": "50 мм M42 для линейных сенсоров. Цена ориентировочная."
+  },
+  {
+    "model": "Kowa LM75XC",
+    "focal_length_mm": 75,
+    "max_aperture": 2.8,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 780,
+    "notes": "75 мм M42 для линейных сенсоров 8K. Цена ориентировочная."
+  },
+  {
+    "model": "Kowa LM90XC",
+    "focal_length_mm": 90,
+    "max_aperture": 2.8,
+    "mount": "M42",
+    "sensor_coverage": "4/3\"",
+    "price_usd": 920,
+    "notes": "90 мм M42 для линейных сенсоров 10K. Цена ориентировочная."
+  },
+  {
     "model": "Kowa LM50HC-SW",
     "focal_length_mm": 50,
     "max_aperture": 2.8,
@@ -385,6 +412,24 @@
     "sensor_coverage": "Medium Format",
     "price_usd": 1580,
     "notes": "60 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная."
+  },
+  {
+    "model": "Kowa LM100HC-SW",
+    "focal_length_mm": 100,
+    "max_aperture": 2.8,
+    "mount": "M72",
+    "sensor_coverage": "Medium Format",
+    "price_usd": 1750,
+    "notes": "100 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная."
+  },
+  {
+    "model": "Kowa LM150HC-SW",
+    "focal_length_mm": 150,
+    "max_aperture": 4.0,
+    "mount": "M72",
+    "sensor_coverage": "Medium Format",
+    "price_usd": 2100,
+    "notes": "150 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная."
   },
   {
     "model": "Opto TC23009",

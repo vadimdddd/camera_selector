@@ -26,6 +26,10 @@ from .models import (
 # РАЗДЕЛ 5: ВЫБОР ОБОРУДОВАНИЯ
 # ==============================================================================
 
+SHORT_EXPOSURE_MS = 0.5
+TELECENTRIC_WD_TOLERANCE_MM = 20.0
+LINE_FOV_MAX_RATIO = 1.25
+
 def parse_ip_rating(value) -> int:
     text = str(value or "").upper().replace("IP", "").strip()
     digits = "".join(ch for ch in text if ch.isdigit())
@@ -153,7 +157,10 @@ def select_telecentric_lens(budget_usd, preferred_mount, sensor_width_mm,
             continue
         if required_fov_height_mm and fov_h < required_fov_height_mm * 0.98:
             continue
-        wd_error = abs(float(lens.get("working_distance_mm") or working_distance_mm) - working_distance_mm)
+        lens_wd = float(lens.get("working_distance_mm") or working_distance_mm)
+        wd_error = abs(lens_wd - working_distance_mm)
+        if wd_error > TELECENTRIC_WD_TOLERANCE_MM:
+            continue
         candidates.append((wd_error, fov_w * fov_h, lens, fov_w, fov_h))
     if not candidates:
         return None
@@ -304,9 +311,12 @@ def select_strobe_array(lighting_type: str, required_peak_w: float,
                          fov_width_mm: float = 0.0, fov_height_mm: float = 0.0,
                          scan_mode: str = "area"):
     """Подбирает один или несколько стробов, чтобы пиковая мощность закрыла расчёт."""
-    typed = lights_of_type(
-        lighting_type, budget_usd, fov_width_mm, fov_height_mm, scan_mode
-    )
+    typed = [
+        light for light in lights_of_type(
+            lighting_type, budget_usd, fov_width_mm, fov_height_mm, scan_mode
+        )
+        if light.get("strobe")
+    ]
     if not typed:
         return None, 0, 0.0
 
@@ -380,10 +390,10 @@ def needs_strobe(req, exposure_ms, lighting_power_w, lighting_type) -> bool:
     if req.lighting_mode == "off":
         return False
     if req.scan_mode == "line":
-        if exposure_ms < 0.5:
+        if exposure_ms <= SHORT_EXPOSURE_MS:
             return True
         return lighting_power_w > max_continuous_power_w(lighting_type)
-    if req.is_moving and exposure_ms < 0.5:
+    if req.is_moving and exposure_ms <= SHORT_EXPOSURE_MS:
         return True
     return lighting_power_w > max_continuous_power_w(lighting_type)
 
@@ -676,6 +686,14 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
                 warnings.append(
                     "Постоянный свет для этой выдержки недостаточен, подходящий строб не найден."
                 )
+                strobe_capable = [
+                    item for item in LIGHTING_DATABASE
+                    if item.get("lighting_type") == lighting_type and item.get("strobe")
+                ]
+                if not strobe_capable:
+                    warnings.append(
+                        f"Для типа «{lighting_type}» в каталоге нет стробоскопического светильника."
+                    )
         elif scan_mode == "line":
             required_line_power_w = lighting_power_w
             light, lighting_count, available, length_ok = select_line_light(
@@ -886,6 +904,9 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         if not fov_covers:
             skipped_fov += 1
             continue
+        if scan_mode == "line" and actual_fov_w > work_fov_w * LINE_FOV_MAX_RATIO:
+            skipped_fov += 1
+            continue
         fov_reserve_w = ((actual_fov_w / max(work_fov_w, 1e-6)) - 1.0) * 100.0
         fov_reserve_h = 0.0 if scan_mode == 'line' else (
             (actual_fov_h / max(work_fov_h, 1e-6)) - 1.0
@@ -995,7 +1016,7 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             )
         if skipped_fov:
             warnings.append(
-                f"{skipped_fov} комплектов отброшены: объектив не закрывает требуемый FOV."
+                f"{skipped_fov} комплектов отброшены: объектив не подходит по FOV."
             )
 
     # Перспектива
