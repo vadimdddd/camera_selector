@@ -14,7 +14,7 @@ from .models import (
     BudgetLevel, Contrast, CustomerRequirements, DefectType, LensMount, Material,
     Reflectivity,
 )
-from .report import compare_configurations, format_recommendation_text
+from .report import compare_configurations, format_recommendation_text, visualize_recommendation
 from .selection import select_camera_system
 
 # ==============================================================================
@@ -75,26 +75,34 @@ def build_gradio_interface():
     def calculate_ui(*args):
         try:
             req = _requirements_from_ui(*args[:28])
-            export_pdf, export_csv = bool(args[28]), bool(args[29])
+            export_pdf, export_csv, export_plots = bool(args[28]), bool(args[29]), bool(args[30])
             rec = select_camera_system(req)
             text = format_recommendation_text(rec, req)
-            pdf_path = csv_path = None
-            if export_pdf or export_csv:
+            pdf_path = csv_path = plot_path = None
+            if export_pdf or export_csv or export_plots:
                 OUTPUT_DIR.mkdir(exist_ok=True)
+            if export_plots:
+                plot_path = visualize_recommendation(
+                    rec, req, filename=str(OUTPUT_DIR / "recommendation_plots.png")
+                )
             if export_pdf:
                 pdf_path = str(OUTPUT_DIR / "camera_recommendation.pdf")
-                export_to_pdf(rec, req, filename=pdf_path)
+                export_to_pdf(rec, req, filename=pdf_path, plot_filename=plot_path)
             if export_csv:
                 csv_path = str(OUTPUT_DIR / "camera_recommendation.csv")
                 export_to_csv(rec, req, filename=csv_path)
-            return text, pdf_path, csv_path
+            return text, pdf_path, csv_path, plot_path
         except Exception as e:
             import traceback
-            return f"ОШИБКА: {e}\n\n{traceback.format_exc()}", None, None
+            return f"ОШИБКА: {e}\n\n{traceback.format_exc()}", None, None, None
 
-    def compare_ui():
+    def compare_ui(compare_file):
         try:
-            payload = json.loads((ROOT_DIR / "configs.json").read_text(encoding="utf-8"))
+            if compare_file:
+                file_path = compare_file if isinstance(compare_file, str) else getattr(compare_file, "name", "")
+                payload = json.loads(Path(file_path).read_text(encoding="utf-8"))
+            else:
+                payload = json.loads((ROOT_DIR / "configs.json").read_text(encoding="utf-8"))
             configs = []
             names = []
             from .cli import _requirements_from_dict
@@ -162,13 +170,16 @@ def build_gradio_interface():
                                      label="Мин. IP камеры", value=0)
                 export_pdf = gr.Checkbox(label="Сохранить PDF", value=False)
                 export_csv = gr.Checkbox(label="Сохранить CSV", value=False)
+                export_plots = gr.Checkbox(label="Сохранить графики", value=False)
 
         with gr.Row():
             btn = gr.Button("Рассчитать", variant="primary")
-            compare_btn = gr.Button("Сравнить configs.json")
+            compare_btn = gr.Button("Сравнить сцены")
+        compare_file = gr.File(label="JSON сцен для сравнения", file_types=[".json"])
         output = gr.Textbox(label="Результат", lines=60)
         pdf_file = gr.File(label="PDF")
         csv_file = gr.File(label="CSV")
+        plot_file = gr.Image(label="Графики")
         compare_output = gr.Textbox(label="Сравнение", lines=12)
 
         btn.click(
@@ -179,9 +190,9 @@ def build_gradio_interface():
                     num_cam, preferred_mount, tilt, server_dist,
                     task_type, object_speed, shift_ratio, lighting_mode,
                     scan_mode, min_ip, total_area_w, total_area_h, overlap_pct,
-                    export_pdf, export_csv],
-            outputs=[output, pdf_file, csv_file],
+                    export_pdf, export_csv, export_plots],
+            outputs=[output, pdf_file, csv_file, plot_file],
         )
-        compare_btn.click(fn=compare_ui, inputs=[], outputs=compare_output)
+        compare_btn.click(fn=compare_ui, inputs=[compare_file], outputs=compare_output)
 
     return interface

@@ -7,7 +7,7 @@
     "price_usd": 250,
     "notes": "74 мм. Мелкие детали. CCS 24 В: строб через контроллер PD3 без перегруза.",
     "diameter_mm": 74,
-    "source": "https://www.ccs-grp.com/",
+    "source": "https://www.ccs-grp.com/products/series/1",
     "strobe": true
   },
   {
@@ -18,7 +18,7 @@
     "price_usd": 320,
     "notes": "100 мм. Стандарт. CCS 24 В: строб через контроллер PD3 без перегруза.",
     "diameter_mm": 100,
-    "source": "https://www.ccs-grp.com/",
+    "source": "https://www.ccs-grp.com/products/series/1",
     "strobe": true
   },
   {
@@ -29,7 +29,7 @@
     "price_usd": 500,
     "notes": "150 мм. Крупные детали. CCS 24 В: строб через контроллер PD3 без перегруза.",
     "diameter_mm": 150,
-    "source": "https://www.ccs-grp.com/",
+    "source": "https://www.ccs-grp.com/products/series/1",
     "strobe": true
   },
   {
@@ -40,7 +40,7 @@
     "price_usd": 750,
     "notes": "200 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
     "diameter_mm": 200,
-    "source": "https://www.ccs-grp.com/",
+    "source": "https://www.ccs-grp.com/products/series/1",
     "strobe": true
   },
   {
@@ -152,7 +152,7 @@
     "price_usd": 280,
     "notes": "Общий контроль.",
     "diameter_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "DL-100",
@@ -162,7 +162,7 @@
     "price_usd": 700,
     "notes": "Блики.",
     "diameter_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LF-100",
@@ -172,7 +172,7 @@
     "price_usd": 500,
     "notes": "Царапины.",
     "length_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "BL-100",
@@ -183,7 +183,7 @@
     "notes": "Силуэт.",
     "width_mm": 100,
     "height_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "SVL-RL-100",
@@ -193,7 +193,7 @@
     "price_usd": 180,
     "notes": "Самый дешёвый.",
     "diameter_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "SVL-DL-100",
@@ -203,7 +203,7 @@
     "price_usd": 500,
     "notes": "Блики.",
     "diameter_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "SVL-LF-100",
@@ -213,7 +213,7 @@
     "price_usd": 380,
     "notes": "Царапины.",
     "length_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "SVL-BL-100",
@@ -224,7 +224,7 @@
     "notes": "Силуэт.",
     "width_mm": 100,
     "height_mm": 100,
-    "source": ""
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "PD3-5024-4-PI",
@@ -277,7 +277,7 @@
     "diameter_mm": 300,
     "price_usd": 1100,
     "notes": "Кольцо 300 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
-    "source": "https://www.ccs-grp.com/",
+    "source": "https://www.ccs-grp.com/products/series/1",
     "strobe": true
   },
   {

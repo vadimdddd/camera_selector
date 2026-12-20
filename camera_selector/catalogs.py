@@ -120,12 +120,14 @@ def _normalize_camera(cam):
 
 
 def _filter_cameras(db):
-    """Оставляет только промышленные камеры USB3/GigE от проверенных брендов."""
+    """Оставляет только подтверждённые промышленные камеры USB3/GigE."""
     result = []
     for cam in db:
         if cam.get("vendor") not in ALLOWED_VENDORS:
             continue
         if cam.get("interface") not in ALLOWED_INTERFACES:
+            continue
+        if cam.get("verified") is False:
             continue
         result.append(cam)
     return result
@@ -144,11 +146,13 @@ def _dedup_cameras(db):
     return result
 
 
-CAMERA_DATABASE = _dedup_cameras(
-    _filter_cameras([_normalize_camera(c) for c in _load_json("cameras.json")])
+CAMERA_CATALOG = _dedup_cameras(
+    [_normalize_camera(c) for c in _load_json("cameras.json")]
 )
+CAMERA_DATABASE = _dedup_cameras(_filter_cameras(CAMERA_CATALOG))
 LENS_DATABASE = _load_json("lenses.json")
 LIGHTING_DATABASE = _load_json("lighting.json")
+HOUSING_DATABASE = _load_json("housings.json")
 CATALOG_META = _load_json("catalog_meta.json")
 AVAILABLE_LENS_MOUNTS = sorted({lens.get("mount") for lens in LENS_DATABASE if lens.get("mount")})
 

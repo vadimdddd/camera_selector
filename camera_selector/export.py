@@ -97,6 +97,7 @@ def export_to_pdf(rec, req, filename="camera_recommendation.pdf",
             f"DOF: {v.depth_of_field_mm} мм",
             f"Свет: {v.lighting_model}",
             f"FOV: {v.actual_fov_width_mm}x{v.actual_fov_height_mm} мм",
+            *( [f"Кожух: {v.housing_model}, IP {v.station_ip_rating}"] if v.housing_model else [] ),
             f"Итого: {price}",
         ])
 
@@ -151,6 +152,9 @@ def export_to_csv(rec, req, filename="camera_recommendation.csv"):
         rows.append(["Объектив", v.lens_model, ""])
         rows.append(["DOF", v.depth_of_field_mm, "мм"])
         rows.append(["Свет", v.lighting_model, ""])
+        if v.housing_model:
+            rows.append(["Кожух", v.housing_model, ""])
+            rows.append(["IP станции", v.station_ip_rating, ""])
         rows.append(["Камер в комплекте", v.num_cameras, "шт"])
         rows.append(["Итого", v.total_price_usd, "USD"])
         for warning in v.warnings:

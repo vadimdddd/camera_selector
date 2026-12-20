@@ -137,6 +137,9 @@ class CameraVariant:
     rotated: bool = False
     fov_reserve_width_pct: float = 0.0
     fov_reserve_height_pct: float = 0.0
+    housing_model: str = ""
+    housing_price_usd: float = 0.0
+    station_ip_rating: str = ""
     warnings: list = field(default_factory=list)
 
 

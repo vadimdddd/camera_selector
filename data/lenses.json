@@ -7,7 +7,7 @@
     "sensor_coverage": "1/2\"",
     "price_usd": 220,
     "notes": "Сверхширокоугольный 4 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M0614-MP2",
@@ -17,7 +17,7 @@
     "sensor_coverage": "1/2\"",
     "price_usd": 200,
     "notes": "Широкоугольный 6 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M0814-MP2",
@@ -27,7 +27,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 150,
     "notes": "Стандарт 8 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M1214-MP2",
@@ -37,7 +37,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 160,
     "notes": "Стандарт 12 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M1614-MP2",
@@ -47,7 +47,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 170,
     "notes": "Стандарт 16 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M2514-MP2",
@@ -57,7 +57,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 180,
     "notes": "25 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M3514-MP2",
@@ -67,7 +67,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 200,
     "notes": "35 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M5028-MP2",
@@ -77,7 +77,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 220,
     "notes": "50 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M7528-MP2",
@@ -87,7 +87,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 280,
     "notes": "75 мм.",
-    "source": ""
+    "source": "https://www.computar-global.com/product/mp2/"
   },
   {
     "model": "Computar M0824-MPW2",
@@ -137,7 +137,7 @@
     "sensor_coverage": "1/3\"",
     "price_usd": 70,
     "notes": "4 мм CS.",
-    "source": ""
+    "source": "https://www.computar.com/"
   },
   {
     "model": "Computar T0614CS",
@@ -147,7 +147,7 @@
     "sensor_coverage": "1/3\"",
     "price_usd": 75,
     "notes": "6 мм CS.",
-    "source": ""
+    "source": "https://www.computar.com/"
   },
   {
     "model": "Computar T0814CS",
@@ -157,7 +157,7 @@
     "sensor_coverage": "1/3\"",
     "price_usd": 80,
     "notes": "8 мм CS.",
-    "source": ""
+    "source": "https://www.computar.com/"
   },
   {
     "model": "Computar T1214CS",
@@ -167,7 +167,7 @@
     "sensor_coverage": "1/3\"",
     "price_usd": 90,
     "notes": "12 мм CS.",
-    "source": ""
+    "source": "https://www.computar.com/"
   },
   {
     "model": "Computar T1614CS",
@@ -177,7 +177,7 @@
     "sensor_coverage": "1/3\"",
     "price_usd": 100,
     "notes": "16 мм CS.",
-    "source": ""
+    "source": "https://www.computar.com/"
   },
   {
     "model": "Kowa LM6HC",
@@ -267,7 +267,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 400,
     "notes": "6 мм 5 Мп.",
-    "source": ""
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/"
   },
   {
     "model": "Fujinon HF8XA-5M",
@@ -277,7 +277,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 350,
     "notes": "8 мм 5 Мп.",
-    "source": ""
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/"
   },
   {
     "model": "Fujinon HF12XA-5M",
@@ -287,7 +287,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 380,
     "notes": "12 мм 5 Мп.",
-    "source": ""
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/"
   },
   {
     "model": "Fujinon HF16XA-5M",
@@ -297,7 +297,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 400,
     "notes": "16 мм 5 Мп.",
-    "source": ""
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/"
   },
   {
     "model": "Fujinon HF25XA-5M",
@@ -307,7 +307,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 450,
     "notes": "25 мм 5 Мп.",
-    "source": ""
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/"
   },
   {
     "model": "Fujinon HF35XA-5M",
@@ -317,7 +317,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 500,
     "notes": "35 мм 5 Мп.",
-    "source": ""
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/"
   },
   {
     "model": "Schneider Xenon-Diamond 8mm",
@@ -377,7 +377,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 450,
     "notes": "12 мм M42.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM16XC",
@@ -387,7 +387,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 480,
     "notes": "16 мм M42.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM25XC",
@@ -397,7 +397,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 520,
     "notes": "25 мм M42.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM35XC",
@@ -407,7 +407,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 580,
     "notes": "35 мм M42.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM50XC",
@@ -417,7 +417,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 650,
     "notes": "50 мм M42 для линейных сенсоров. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM75XC",
@@ -427,7 +427,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 780,
     "notes": "75 мм M42 для линейных сенсоров 8K. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM90XC",
@@ -437,7 +437,7 @@
     "sensor_coverage": "4/3\"",
     "price_usd": 920,
     "notes": "90 мм M42 для линейных сенсоров 10K. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM50HC-SW",
@@ -447,7 +447,7 @@
     "sensor_coverage": "Medium Format",
     "price_usd": 1450,
     "notes": "50 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM60HC-SW",
@@ -457,7 +457,7 @@
     "sensor_coverage": "Medium Format",
     "price_usd": 1580,
     "notes": "60 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM100HC-SW",
@@ -467,7 +467,7 @@
     "sensor_coverage": "Medium Format",
     "price_usd": 1750,
     "notes": "100 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Kowa LM150HC-SW",
@@ -477,7 +477,7 @@
     "sensor_coverage": "Medium Format",
     "price_usd": 2100,
     "notes": "150 мм M72 для линейных сенсоров до 57 мм. Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.kowavision.com/"
   },
   {
     "model": "Opto TC23009",
@@ -490,7 +490,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 1650,
     "notes": "Телецентрик 0.243x, поле около 36 мм на 2/3\". Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.opto-engineering.com/"
   },
   {
     "model": "Opto TC23016",
@@ -503,7 +503,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 1890,
     "notes": "Телецентрик 0.128x, поле около 69 мм на 2/3\". Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.opto-engineering.com/"
   },
   {
     "model": "Opto TC23024",
@@ -516,7 +516,7 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 2150,
     "notes": "Телецентрик 0.080x, поле около 110 мм на 2/3\". Цена ориентировочная.",
-    "source": ""
+    "source": "https://www.opto-engineering.com/"
   },
   {
     "model": "Fujinon HF12.5HA-1S",
@@ -625,7 +625,35 @@
     "mount": "C",
     "sensor_coverage": "2/3\"",
     "price_usd": 268,
-    "notes": "100 мм C-mount. Цена по каталогу Kowa.",
-    "source": "https://www.kowavision.com/products/lm100jc1ms"
+    "notes": "100 мм C-mount, покрытие 2/3\" по даташиту Kowa. Цена по каталогу Kowa.",
+    "source": "https://www.kowavision.com/products/lm100jc1ms",
+    "min_working_distance_mm": 2000,
+    "length_mm": 70
+  },
+  {
+    "model": "Kowa LM100FC24M",
+    "focal_length_mm": 100,
+    "max_aperture": 3.5,
+    "mount": "C",
+    "sensor_coverage": "1.1\"",
+    "price_usd": 1142,
+    "notes": "100 мм C-mount для 1.1\", 24 Мп. MOD 150 мм. Цена Machine Vision Store.",
+    "source": "https://www.kowa-lenses.com/LM100FC24M-1.1-100mm-24MP-C-Mount-Lens/12460",
+    "min_working_distance_mm": 150,
+    "length_mm": 87.6,
+    "diameter_mm": 45
+  },
+  {
+    "model": "Edmund Optics 86-410",
+    "focal_length_mm": 100,
+    "max_aperture": 2.8,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 620,
+    "notes": "100 мм C Series. Семейство заявлено до 2/3\". WD 750 мм–∞. Цена Edmund Optics.",
+    "source": "https://www.edmundoptics.com/p/100mm-c-series-fixed-focal-length-lens/28869/",
+    "min_working_distance_mm": 750,
+    "length_mm": 92.1,
+    "diameter_mm": 52
   }
 ]

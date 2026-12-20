@@ -119,8 +119,10 @@ def test_area_coverage_is_printed():
 
 def test_catalogs_loaded_from_json():
     assert (ROOT / "data" / "cameras.json").is_file()
-    assert len(cc.CAMERA_DATABASE) >= 150
-    assert len(cc.LENS_DATABASE) >= 40
+    assert len(cc.CAMERA_CATALOG) >= 150
+    assert len(cc.CAMERA_DATABASE) >= 70
+    assert len(cc.CAMERA_DATABASE) < len(cc.CAMERA_CATALOG)
+    assert len(cc.LENS_DATABASE) >= 60
     assert len(cc.LIGHTING_DATABASE) >= 20
     huaray = [c for c in cc.CAMERA_DATABASE if c["vendor"] == "Huaray"]
     assert huaray
@@ -333,8 +335,17 @@ def test_fov_split_uses_overlap():
 def test_min_ip_filters_catalog():
     req = make_req(min_ip_rating=67)
     rec = cc.select_camera_system(req)
-    assert rec.variants == []
-    assert any("IP67" in warning for warning in rec.warnings)
+    assert rec.variants
+    for variant in rec.variants:
+        assert variant.housing_model
+        assert variant.station_ip_rating == "IP67"
+        if variant.camera_model.startswith("Basler China"):
+            assert variant.housing_model.startswith("Basler ")
+        camera = next(
+            item for item in cc.CAMERA_DATABASE
+            if f"{item['vendor']} {item['model']}" == variant.camera_model
+        )
+        assert cc.parse_ip_rating(camera.get("ip_rating")) < 67
 
 
 def test_mirror_large_fov_keeps_diffuse_light():
@@ -409,7 +420,8 @@ def test_min_ip_40_keeps_confirmed_hikrobot_usb():
     assert rec.variants
     for variant in rec.variants:
         camera = next(item for item in cc.CAMERA_DATABASE if f"{item['vendor']} {item['model']}" == variant.camera_model)
-        assert cc.parse_ip_rating(camera.get("ip_rating")) >= 40
+        station_ip = cc.parse_ip_rating(variant.station_ip_rating or camera.get("ip_rating"))
+        assert station_ip >= 40
 
 
 def test_catalog_sources_and_verified_date():
@@ -423,6 +435,23 @@ def test_catalog_sources_and_verified_date():
     ]
     assert hik_usb
     assert all(cam["ip_rating"] == "IP40" for cam in hik_usb)
+    hik_gige_cs = [
+        cam for cam in cc.CAMERA_DATABASE
+        if cam["vendor"] == "Hikrobot" and cam["interface"] == "GigE" and cam["model"].startswith("MV-CS")
+    ]
+    assert hik_gige_cs
+    assert all(cam["ip_rating"] == "IP40" for cam in hik_gige_cs)
+    assert all(cam.get("source") for cam in cc.CAMERA_DATABASE)
+    assert all(lens.get("source") for lens in cc.LENS_DATABASE)
+    assert all(cam.get("vendor") != "Wuxi Bopixel" for cam in cc.CAMERA_DATABASE)
+    assert any(cam.get("vendor") == "Wuxi Bopixel" for cam in cc.CAMERA_CATALOG)
+    assert any(cam["model"] == "MER2-503-23GM" for cam in cc.CAMERA_DATABASE)
+    assert all(cam["model"] != "MER2-503-23U3M" for cam in cc.CAMERA_DATABASE)
+    assert any(cam["model"] == "MER2-503-23U3M" for cam in cc.CAMERA_CATALOG)
+    assert any(lens["model"] == "Kowa LM100FC24M" for lens in cc.LENS_DATABASE)
+    assert "M12" not in cc.AVAILABLE_LENS_MOUNTS
+    assert "M58" not in cc.AVAILABLE_LENS_MOUNTS
+    assert cc.HOUSING_DATABASE
 
 
 def test_cli_help_lists_arguments():

@@ -12,7 +12,7 @@ from .calc import (
 )
 from .catalogs import (
     AMBIENT_LIGHT_LUX, AVAILABLE_LENS_MOUNTS, CAMERA_DATABASE, CATALOG_META,
-    INTERFACE_MAX_DISTANCE_M, LENS_DATABASE, LIGHTING_DATABASE,
+    HOUSING_DATABASE, INTERFACE_MAX_DISTANCE_M, LENS_DATABASE, LIGHTING_DATABASE,
     REFLECTIVITY_COEFFICIENT, SENSOR_HEIGHT_RATIO, SENSOR_SENSITIVITY,
     SENSOR_WIDTH_MM,
 )
@@ -37,6 +37,74 @@ def parse_ip_rating(value) -> int:
     return int(digits) if digits else 0
 
 
+def housing_fits_camera(housing, camera) -> bool:
+    if camera.get("vendor") not in housing.get("vendors", []):
+        return False
+    if camera.get("interface") not in housing.get("interfaces", []):
+        return False
+    if camera.get("mount") not in housing.get("mounts", ["C"]):
+        return False
+    camera_type = camera.get("type", "area")
+    if camera_type not in housing.get("camera_types", ["area"]):
+        return False
+    return True
+
+
+def housing_fits_lens(housing, lens) -> bool:
+    if not lens:
+        return True
+    length = float(lens.get("length_mm") or 0)
+    diameter = float(lens.get("diameter_mm") or 0)
+    max_length = float(
+        housing.get("max_lens_length_with_rings_mm")
+        or housing.get("max_lens_length_mm")
+        or 0
+    )
+    max_diameter = float(housing.get("max_lens_diameter_mm") or 0)
+    if length and max_length and length > max_length + 1e-6:
+        return False
+    if diameter and max_diameter and diameter > max_diameter + 1e-6:
+        return False
+    return True
+
+
+def housings_for_camera(camera, min_ip_rating, lens=None) -> list:
+    camera_ip = parse_ip_rating(camera.get("ip_rating"))
+    if min_ip_rating and camera_ip >= min_ip_rating:
+        return []
+    candidates = []
+    for housing in HOUSING_DATABASE:
+        if parse_ip_rating(housing.get("ip_rating")) < max(min_ip_rating, 1):
+            continue
+        if not housing_fits_camera(housing, camera):
+            continue
+        if not housing_fits_lens(housing, lens):
+            continue
+        candidates.append(housing)
+    vendor_alias = {"Basler China": "Basler"}
+    preferred_vendor = vendor_alias.get(camera.get("vendor"), camera.get("vendor"))
+    candidates.sort(
+        key=lambda item: (
+            0 if item.get("vendor") == preferred_vendor else 1,
+            item.get("price_usd", 0),
+        )
+    )
+    return candidates
+
+
+def camera_can_meet_ip(camera, min_ip_rating) -> bool:
+    if not min_ip_rating:
+        return True
+    if parse_ip_rating(camera.get("ip_rating")) >= min_ip_rating:
+        return True
+    return bool(housings_for_camera(camera, min_ip_rating))
+
+
+def select_housing(camera, min_ip_rating, lens=None):
+    options = housings_for_camera(camera, min_ip_rating, lens)
+    return options[0] if options else None
+
+
 def select_camera_options(required_resolution, shutter_type,
                            fps_required, server_distance_m=3.0,
                            preferred_type=None, require_color=False,
@@ -52,7 +120,7 @@ def select_camera_options(required_resolution, shutter_type,
             continue
         if require_color and cam.get('mono_color') != 'Color':
             continue
-        if min_ip_rating and parse_ip_rating(cam.get('ip_rating')) < min_ip_rating:
+        if min_ip_rating and not camera_can_meet_ip(cam, min_ip_rating):
             continue
         if shutter_type == 'Global' and cam['shutter'] != 'Global':
             continue
@@ -220,6 +288,9 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
         if preferred_mount and lens['mount'] != preferred_mount:
             continue
         if not lens_covers_sensor(lens, sensor_width, sensor_height):
+            continue
+        min_wd = float(lens.get("min_working_distance_mm") or 0)
+        if working_distance_mm and min_wd and working_distance_mm + 1e-6 < min_wd:
             continue
         if lens['price_usd'] > budget_usd:
             continue
@@ -871,7 +942,7 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
             warnings.append("Нет цветной камеры под разрешение, FPS и затвор.")
         if req.min_ip_rating:
             warnings.append(
-                f"Нет камеры с IP{req.min_ip_rating} под остальные требования."
+                f"Нет камеры или кожуха с IP{req.min_ip_rating} под остальные требования."
             )
 
     # Шаг 9: Собираем варианты
@@ -913,11 +984,17 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
             continue
 
         station_budget = budget_limits[req.budget]
-        if camera_price > station_budget:
+        housing_reserve = 0.0
+        if req.min_ip_rating and parse_ip_rating(camera.get("ip_rating")) < req.min_ip_rating:
+            preview = housings_for_camera(camera, req.min_ip_rating)
+            if not preview:
+                continue
+            housing_reserve = float(preview[0].get("price_usd") or 0)
+        if camera_price + housing_reserve > station_budget:
             skipped_budget += 1
             continue
 
-        lens_budget = max(station_budget - camera_price, 0)
+        lens_budget = max(station_budget - camera_price - housing_reserve, 0)
         lens = None
         telecentric = None
         if req.camera_tilt_deg > 5 and camera_type != 'line':
@@ -1041,7 +1118,25 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
 
         area_cameras, _ = calculate_cameras_for_area(req, hfov, vfov)
         num_cameras_v = max(area_cameras, 1) * fov_split_w * fov_split_h
-        station_price = camera_price + lens_price + lighting_price
+        housing = None
+        housing_model = ""
+        housing_price = 0.0
+        station_ip = camera.get("ip_rating", "")
+        if req.min_ip_rating and parse_ip_rating(camera.get("ip_rating")) < req.min_ip_rating:
+            housing = select_housing(camera, req.min_ip_rating, lens)
+            if housing is None:
+                skipped_no_lens += 1
+                warnings_local_housing = (
+                    f"Для IP{req.min_ip_rating} нужен кожух, но выбранный объектив "
+                    f"не проходит по длине или диаметру."
+                )
+                if warnings_local_housing not in warnings:
+                    warnings.append(warnings_local_housing)
+                continue
+            housing_model = f"{housing['vendor']} {housing['model']}"
+            housing_price = float(housing.get("price_usd") or 0)
+            station_ip = housing.get("ip_rating", station_ip)
+        station_price = camera_price + lens_price + lighting_price + housing_price
         total_price = station_price * num_cameras_v
         if station_price > station_budget:
             skipped_budget += 1
@@ -1058,6 +1153,28 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
                 continue
             if compat:
                 variant_warnings.extend(compat)
+        if housing:
+            variant_warnings.append(
+                f"IP станции {station_ip} за счёт кожуха {housing_model}."
+            )
+            max_len = housing.get("max_lens_length_mm")
+            if max_len and not lens.get("length_mm"):
+                variant_warnings.append(
+                    f"Проверьте посадку объектива в кожух: длина до {max_len:.0f} мм, "
+                    f"диаметр до {housing.get('max_lens_diameter_mm', 0):.0f} мм."
+                )
+            elif (
+                lens.get("length_mm")
+                and housing.get("max_lens_length_mm")
+                and float(lens["length_mm"]) > float(housing["max_lens_length_mm"])
+            ):
+                variant_warnings.append(
+                    "Для этой длины объектива нужны дополнительные кольца кожуха."
+                )
+            if camera.get("vendor") in ("Hikrobot", "Huaray") and housing.get("vendor") == "VA Imaging":
+                variant_warnings.append(
+                    "Совместимость кожуха VA Imaging с этой камерой нужно проверить по габаритам."
+                )
         iface_notes = check_camera_interface_notes(camera, req.server_distance_m)
         if iface_notes:
             variant_warnings.extend(iface_notes)
@@ -1097,6 +1214,9 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
             rotated=rotated,
             fov_reserve_width_pct=round(fov_reserve_w, 1),
             fov_reserve_height_pct=round(fov_reserve_h, 1),
+            housing_model=housing_model,
+            housing_price_usd=housing_price,
+            station_ip_rating=station_ip,
             num_cameras=num_cameras_v,
             total_price_usd=round(total_price, 0),
             budget_ok=station_price <= station_budget,

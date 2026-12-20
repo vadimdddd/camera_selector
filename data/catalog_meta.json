@@ -1,23 +1,34 @@
 {
   "verified_on": "2026-12-20",
-  "note": "Цены каталога указаны в USD. IP обновлён только там, где рейтинг есть в даташите или официальной документации.",
-  "ip_policy": "Basler ace/ace 2: IP30. Hikrobot CA/CE: IP30. Hikrobot USB CU/CS: IP40. Hikrobot GigE CU: IP30. Hikrobot MV-CL042: IP40. Daheng, Huaray и Bopixel: официальный IP не подтверждён, оставлено консервативное IP30.",
+  "note": "Цены каталога указаны в USD. IP обновлён только там, где рейтинг есть в даташите. Неподтверждённые модели BOP-*, часть Hikrobot и модели Daheng, которых нет в текущих официальных списках, в основной подбор не входят.",
+  "ip_policy": "Basler ace/ace 2: IP30. Hikrobot CA/CE: IP30. Hikrobot USB CU/CS: IP40. Hikrobot GigE CS с даташитом: IP40. Hikrobot GigE CU: IP30. Hikrobot MV-CL042: IP40. Hikrobot CH: IP40 только у моделей с даташитом; MV-CH089-10UM остаётся IP30. Daheng и Huaray: официальный IP не подтверждён, оставлено консервативное IP30. Bopixel: публичный каталог не найден, модели скрыты из основного подбора. IP67 достигается только подтверждённым кожухом Basler или VA Imaging.",
   "sources": {
     "cameras": [
       "https://docs.baslerweb.com/",
-      "https://www.hikrobotics.com/",
+      "https://www.hikrobotics.com/en/machinevision/visionproduct/",
       "https://en.daheng-imaging.com/",
-      "https://www.irayple.com/"
+      "https://www.irayple.com/en/product/vision?id=9"
     ],
     "lenses": [
       "https://www.computar-global.com/",
       "https://www.kowavision.com/",
       "https://schneiderkreuznach.com/",
-      "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/hf-ha-1s-series"
+      "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/hf-ha-1s-series",
+      "https://www.edmundoptics.com/",
+      "https://www.kowa-lenses.com/"
     ],
     "lighting": [
       "https://www.ccs-grp.com/",
       "https://www.ccs-grp.com/products/model/3311"
+    ],
+    "housings": [
+      "https://www.baslerweb.com/en-us/shop/camera-housing-ace-gige/",
+      "https://va-imaging.com/en-us/products/machine-vision-camera-housing-enclosure-waterproof-ip67"
     ]
+  },
+  "catalog_counts": {
+    "cameras_total": 171,
+    "cameras_verified": 77,
+    "lenses": 64
   }
 }

@@ -1,0 +1,45 @@
+[
+  {
+    "model": "IP67 kit ace GigE 2200000706 + 2200000710 + 2200000969",
+    "vendor": "Basler",
+    "ip_rating": "IP67",
+    "price_usd": 328,
+    "vendors": ["Basler China"],
+    "interfaces": ["GigE"],
+    "mounts": ["C"],
+    "camera_types": ["area"],
+    "max_lens_diameter_mm": 47,
+    "max_lens_length_mm": 67,
+    "notes": "Полный комплект Basler: корпус 2200000706 $189, тубус 50 мм 2200000710 $119, кабельный ввод 2200000969 $20. IP67 только вместе с тубусом и вводом. Объектив до 47 мм в диаметре и 67 мм в длину.",
+    "source": "https://assets-ctf.baslerweb.com/dg51pdwahxgw/1WILjpmqh18dNsEWGKxv4H/7861b8f9080842b028b81f277275d756/Basler_Datasheet_-_IP67_Housing_V2.pdf"
+  },
+  {
+    "model": "IP67 kit ace USB 2200000707 + 2200000710 + 2200000969",
+    "vendor": "Basler",
+    "ip_rating": "IP67",
+    "price_usd": 328,
+    "vendors": ["Basler China"],
+    "interfaces": ["USB3"],
+    "mounts": ["C"],
+    "camera_types": ["area"],
+    "max_lens_diameter_mm": 47,
+    "max_lens_length_mm": 67,
+    "notes": "Полный комплект Basler: корпус 2200000707 $189, тубус 50 мм 2200000710 $119, кабельный ввод 2200000969 $20. IP67 только вместе с тубусом и вводом. Объектив до 47 мм в диаметре и 67 мм в длину.",
+    "source": "https://www.baslerweb.com/en-us/shop/camera-housing-ace-usb/"
+  },
+  {
+    "model": "VA-MVEC-167-IP",
+    "vendor": "VA Imaging",
+    "ip_rating": "IP67",
+    "price_usd": 249,
+    "vendors": ["Daheng Imaging", "Basler China", "Hikrobot", "Huaray"],
+    "interfaces": ["GigE", "USB3"],
+    "mounts": ["C"],
+    "camera_types": ["area"],
+    "max_lens_diameter_mm": 40,
+    "max_lens_length_mm": 45,
+    "max_lens_length_with_rings_mm": 105,
+    "notes": "Кожух IP67 для C-mount камер GigE/USB3. На странице указаны Daheng и Basler; для Hikrobot и Huaray совместимость нужно проверить по габаритам. Стандартная длина объектива до 45 мм, с доп. кольцами до 105 мм. Диаметр объектива до 40 мм.",
+    "source": "https://va-imaging.com/en-us/products/machine-vision-camera-housing-enclosure-waterproof-ip67"
+  }
+]

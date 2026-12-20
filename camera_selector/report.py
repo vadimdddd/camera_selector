@@ -21,7 +21,7 @@ from .selection import select_camera_system
 
 def visualize_recommendation(rec, req, filename="recommendation_plots.png"):
     if not MATPLOTLIB_AVAILABLE or not rec.variants:
-        return
+        return None
 
     variant = rec.variants[len(rec.variants) // 2]
 
@@ -59,6 +59,9 @@ def visualize_recommendation(rec, req, filename="recommendation_plots.png"):
     if variant.lighting_price_usd > 0:
         labels.append('Освещение')
         sizes.append(variant.lighting_price_usd)
+    if variant.housing_price_usd > 0:
+        labels.append('Кожух')
+        sizes.append(variant.housing_price_usd)
     if sum(sizes) > 0:
         ax3.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
         ax3.set_title(f'Цена: ${variant.total_price_usd:.0f}')
@@ -84,6 +87,7 @@ def visualize_recommendation(rec, req, filename="recommendation_plots.png"):
     plt.savefig(filename, dpi=100, bbox_inches='tight')
     plt.close()
     print(f"Графики сохранены: {filename}")
+    return filename
 
 
 # ==============================================================================
@@ -355,6 +359,10 @@ def format_recommendation_text(rec, req) -> str:
                 f"{fov_text}"
                 f"{rotate_note}"
             )
+            if v.housing_model:
+                lines.append(
+                    f"     Кожух: {v.housing_model} | IP станции {v.station_ip_rating}"
+                )
             for warning in v.warnings:
                 if warning not in rec.warnings:
                     lines.append(f"     ! {warning}")

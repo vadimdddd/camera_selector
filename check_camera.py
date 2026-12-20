@@ -3,8 +3,9 @@
 для промышленного компьютерного зрения.
 
 Пакет camera_selector читает каталоги из data/*.json и подбирает
-USB3/GigE комплекты Hikrobot, Daheng Imaging, Basler China, Huaray
-и Wuxi Bopixel. Цены указаны в USD.
+USB3/GigE комплекты Hikrobot, Daheng Imaging, Basler China и Huaray.
+Неподтверждённые модели Bopixel в основной подбор не входят. Цены указаны в USD.
+Для --min-ip 67 камера комплектуется подтверждённым кожухом.
 
 Запуск
   python check_camera.py --help
@@ -29,8 +30,8 @@ from camera_selector.calc import (
     calculate_required_resolution, choose_sensor_rotation, sensor_size_mm,
 )
 from camera_selector.catalogs import (
-    AVAILABLE_LENS_MOUNTS, CAMERA_DATABASE, CATALOG_META, LENS_DATABASE,
-    LIGHTING_DATABASE, SENSOR_WIDTH_MM,
+    AVAILABLE_LENS_MOUNTS, CAMERA_CATALOG, CAMERA_DATABASE, CATALOG_META,
+    HOUSING_DATABASE, LENS_DATABASE, LIGHTING_DATABASE, SENSOR_WIDTH_MM,
 )
 from camera_selector.cli import _requirements_from_dict, main
 from camera_selector.export import _pdf_font_path, export_to_pdf
@@ -40,8 +41,9 @@ from camera_selector.models import (
 )
 from camera_selector.report import format_recommendation_text
 from camera_selector.selection import (
-    lens_covers_sensor, light_covers_fov, parse_ip_rating, pixels_on_required_field,
-    plan_fov_split, select_camera_options, select_camera_system, select_lighting_type,
+    camera_can_meet_ip, lens_covers_sensor, light_covers_fov, parse_ip_rating,
+    pixels_on_required_field, plan_fov_split, select_camera_options,
+    select_camera_system, select_housing, select_lighting_type,
 )
 
 if __name__ == "__main__":
