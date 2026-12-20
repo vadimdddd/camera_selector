@@ -29,6 +29,7 @@ from .models import (
 SHORT_EXPOSURE_MS = 0.5
 TELECENTRIC_WD_TOLERANCE_MM = 20.0
 LINE_FOV_MAX_RATIO = 1.25
+COVERAGE_TOLERANCE = 1.02
 
 def parse_ip_rating(value) -> int:
     text = str(value or "").upper().replace("IP", "").strip()
@@ -102,6 +103,37 @@ def select_camera_options(required_resolution, shutter_type,
     return candidates
 
 
+def sensor_diagonal_mm(sensor_width_mm, sensor_height_mm) -> float:
+    return math.hypot(sensor_width_mm, sensor_height_mm)
+
+
+def lens_coverage_diagonal_mm(lens: dict) -> float:
+    coverage = lens.get("sensor_coverage", '2/3"')
+    coverage_width = SENSOR_WIDTH_MM.get(coverage, 8.8)
+    if coverage_width <= 0:
+        return 0.0
+    coverage_height = coverage_width * SENSOR_HEIGHT_RATIO
+    return math.hypot(coverage_width, coverage_height)
+
+
+def lens_covers_sensor(lens: dict, sensor_width_mm: float, sensor_height_mm: float) -> bool:
+    """Объектив закрывает сенсор, если диагональ покрытия не меньше диагонали сенсора."""
+    coverage_diag = lens_coverage_diagonal_mm(lens)
+    if coverage_diag <= 0:
+        return False
+    return sensor_diagonal_mm(sensor_width_mm, sensor_height_mm) <= coverage_diag * COVERAGE_TOLERANCE
+
+
+def pixels_on_required_field(oriented_w, oriented_h, actual_fov_w, actual_fov_h,
+                             required_fov_w, required_fov_h, scan_mode="area"):
+    """Сколько пикселей камеры приходится на требуемое поле, а не на весь FOV объектива."""
+    pixels_w = oriented_w * required_fov_w / max(actual_fov_w, 1e-6)
+    if scan_mode == "line":
+        return pixels_w, float(oriented_h)
+    pixels_h = oriented_h * required_fov_h / max(actual_fov_h, 1e-6)
+    return pixels_w, pixels_h
+
+
 def check_camera_lens_compatibility(camera: dict, lens: dict) -> list:
     notes = []
     camera_mount = camera.get('mount', 'C')
@@ -115,15 +147,11 @@ def check_camera_lens_compatibility(camera: dict, lens: dict) -> list:
         else:
             notes.append(f"Крепление: {lens_mount}-mount vs {camera_mount}-mount — переходник.")
 
-    camera_sensor = camera.get('sensor_format', '1/2"')
-    lens_coverage = lens.get('sensor_coverage', '2/3"')
-    camera_sensor_width = SENSOR_WIDTH_MM.get(camera_sensor, 6.4)
-    lens_coverage_width = SENSOR_WIDTH_MM.get(lens_coverage, 8.8)
-
-    if lens_coverage_width < camera_sensor_width:
+    sensor_width_mm, sensor_height_mm = sensor_size_mm(camera)
+    if not lens_covers_sensor(lens, sensor_width_mm, sensor_height_mm):
         notes.append(
-            f"Покрытие: объектив {lens_coverage} < сенсор {camera_sensor}. "
-            f"Возможно виньетирование."
+            f"Покрытие: объектив {lens.get('sensor_coverage', '?')} не закрывает сенсор "
+            f"{sensor_width_mm:.1f}×{sensor_height_mm:.1f} мм. Возможно виньетирование."
         )
     return notes
 
@@ -147,6 +175,8 @@ def select_telecentric_lens(budget_usd, preferred_mount, sensor_width_mm,
         if preferred_mount and lens.get("mount") != preferred_mount:
             continue
         if lens.get("price_usd", 0) > budget_usd:
+            continue
+        if not lens_covers_sensor(lens, sensor_width_mm, sensor_height_mm):
             continue
         magnification = float(lens.get("magnification") or 0)
         if magnification <= 0:
@@ -174,10 +204,12 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
                                required_fov_height_mm=None,
                                working_distance_mm=None,
                                sensor_width_mm=None,
-                               sensor_height_mm=None):
+                               sensor_height_mm=None,
+                               camera_resolution=None,
+                               required_pixels=None,
+                               scan_mode="area"):
     sensor_width = sensor_width_mm or SENSOR_WIDTH_MM.get(sensor_format, 6.4)
     sensor_height = sensor_height_mm or (sensor_width * SENSOR_HEIGHT_RATIO)
-    coverage_needed = max(sensor_width, sensor_height)
     candidates = []
 
     for lens in LENS_DATABASE:
@@ -187,36 +219,52 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
             continue
         if preferred_mount and lens['mount'] != preferred_mount:
             continue
-        lens_coverage = SENSOR_WIDTH_MM.get(lens['sensor_coverage'], 0)
-        if sensor_format != 'Line' and lens_coverage < coverage_needed:
+        if not lens_covers_sensor(lens, sensor_width, sensor_height):
             continue
         if lens['price_usd'] > budget_usd:
             continue
 
-                # Проверка покрытия FOV (и по ширине, и по высоте)
+        fov_w_mm = None
+        fov_h_mm = None
         if required_fov_width_mm and working_distance_mm:
             f = lens['focal_length_mm']
-
-            # Ширина
             hfov_rad = 2 * math.atan(sensor_width / (2 * f))
             fov_w_mm = 2 * working_distance_mm * math.tan(hfov_rad / 2)
             if fov_w_mm < required_fov_width_mm * 0.98:
                 continue
-
-            # Высота (если задана)
             if required_fov_height_mm:
                 vfov_rad = 2 * math.atan(sensor_height / (2 * f))
                 fov_h_mm = 2 * working_distance_mm * math.tan(vfov_rad / 2)
                 if fov_h_mm < required_fov_height_mm * 0.98:
                     continue
+            if scan_mode == "line" and fov_w_mm > required_fov_width_mm * LINE_FOV_MAX_RATIO:
+                continue
+            if camera_resolution and required_pixels and fov_w_mm:
+                oriented_w, oriented_h = camera_resolution
+                pixels_w, pixels_h = pixels_on_required_field(
+                    oriented_w, oriented_h, fov_w_mm, fov_h_mm or fov_w_mm,
+                    required_fov_width_mm, required_fov_height_mm or required_fov_width_mm,
+                    scan_mode,
+                )
+                req_w, req_h = required_pixels
+                if pixels_w + 1e-6 < req_w:
+                    continue
+                if scan_mode != "line" and pixels_h + 1e-6 < req_h:
+                    continue
 
-        candidates.append(lens)
+        fov_error = 0.0
+        if fov_w_mm and required_fov_width_mm:
+            fov_error = abs(fov_w_mm - required_fov_width_mm)
+            if fov_h_mm and required_fov_height_mm:
+                fov_error += abs(fov_h_mm - required_fov_height_mm)
+        candidates.append((fov_error, abs(lens['focal_length_mm'] - focal_length_target_mm),
+                           lens['price_usd'], lens))
 
     if not candidates:
         return None
 
-    candidates.sort(key=lambda x: abs(x['focal_length_mm'] - focal_length_target_mm))
-    return candidates[0]
+    candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+    return candidates[0][3]
 
 
 def select_lighting_from_database(lighting_type: str, required_power_w: float,
@@ -492,6 +540,21 @@ def plan_fov_split(fov_width_mm, fov_height_mm, req_w, req_h, overlap_pct=20.0):
     return split_w, split_h, tile_w, tile_h, tile_req_w, tile_req_h
 
 
+def tiles_for_split(fov_width_mm, fov_height_mm, req_w, req_h, split_w, split_h, overlap_pct=20.0):
+    overlap = min(max(overlap_pct, 0.0), 80.0) / 100.0
+
+    def tile_size(fov_mm, count):
+        if count <= 1:
+            return fov_mm
+        return fov_mm / (count - (count - 1) * overlap)
+
+    tile_w = tile_size(fov_width_mm, split_w)
+    tile_h = tile_size(fov_height_mm, split_h)
+    tile_req_w = math.ceil(req_w * tile_w / max(fov_width_mm, 1e-6))
+    tile_req_h = math.ceil(req_h * tile_h / max(fov_height_mm, 1e-6))
+    return tile_w, tile_h, tile_req_w, tile_req_h
+
+
 def line_rate_hz(line_speed_mm_s, defect_size_mm, min_pixels_per_defect) -> float:
     if line_speed_mm_s <= 0:
         return 1000.0
@@ -503,7 +566,7 @@ def line_rate_hz(line_speed_mm_s, defect_size_mm, min_pixels_per_defect) -> floa
 # РАЗДЕЛ 6: ГЛАВНАЯ ФУНКЦИЯ
 # ==============================================================================
 
-def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
+def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> CameraRecommendation:
     warnings = []
     compatibility_notes = []
 
@@ -531,6 +594,20 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         fov_split_w, fov_split_h, work_fov_w, work_fov_h, select_w, select_h = plan_fov_split(
             req.fov_width_mm, req.fov_height_mm, req_w, req_h, req.overlap_pct
         )
+        if _split_boost:
+            for _ in range(_split_boost):
+                if work_fov_w >= work_fov_h:
+                    fov_split_w += 1
+                else:
+                    fov_split_h += 1
+                work_fov_w, work_fov_h, select_w, select_h = tiles_for_split(
+                    req.fov_width_mm, req.fov_height_mm, req_w, req_h,
+                    fov_split_w, fov_split_h, req.overlap_pct
+                )
+            warnings.append(
+                f"Поле дополнительно раздроблено до {fov_split_w}×{fov_split_h}: "
+                f"объектив давал слишком широкий FOV для требуемых пикселей."
+            )
         if fov_split_w > 1 or fov_split_h > 1:
             warnings.append(
                 f"Одной камеры не хватает по разрешению: поле делится на "
@@ -640,6 +717,12 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
                 f"пик ~{strobe_peak_required_w:.0f} Вт."
             )
             controller = select_strobe_controller(light_budget)
+            if controller and "PD3" in str(controller.get("model", "")):
+                overdrive = 1.0
+                warnings.append(
+                    "Контроллер CCS PD3 работает в стробе без перегруза: "
+                    "пик равен номинальной мощности светильника."
+                )
             light, lighting_count, strobe_peak_available_w = select_strobe_array(
                 lighting_type, strobe_peak_required_w, light_budget, overdrive,
                 work_fov_w, work_fov_h, scan_mode
@@ -796,6 +879,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     skipped_no_lens = 0
     skipped_budget = 0
     skipped_fov = 0
+    skipped_pixels = 0
+    skipped_vignette = 0
     coverage_hfov = coverage_vfov = None
     for i, entry in enumerate(camera_options_list):
         camera = entry['camera']
@@ -844,6 +929,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         if telecentric:
             lens = telecentric
         else:
+            cam_res = camera['resolution']
+            oriented_res = (cam_res[1], cam_res[0]) if rotated else cam_res
             lens = select_lens_from_database(
                 focal_length_target, lens_budget,
                 preferred_mount=preferred_mount,
@@ -853,10 +940,16 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
                 working_distance_mm=req.working_distance_mm,
                 sensor_width_mm=sensor_width_mm,
                 sensor_height_mm=sensor_height_mm,
+                camera_resolution=oriented_res,
+                required_pixels=(select_w, select_h),
+                scan_mode=scan_mode,
             )
 
         if lens is None:
             skipped_no_lens += 1
+            continue
+        if not lens_covers_sensor(lens, sensor_width_mm, sensor_height_mm):
+            skipped_vignette += 1
             continue
 
         lens_price = lens['price_usd']
@@ -907,6 +1000,15 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         if scan_mode == "line" and actual_fov_w > work_fov_w * LINE_FOV_MAX_RATIO:
             skipped_fov += 1
             continue
+        cam_res = camera['resolution']
+        oriented_w, oriented_h = (cam_res[1], cam_res[0]) if rotated else cam_res
+        pixels_w, pixels_h = pixels_on_required_field(
+            oriented_w, oriented_h, actual_fov_w, actual_fov_h,
+            work_fov_w, work_fov_h, scan_mode,
+        )
+        if pixels_w + 1e-6 < select_w or (scan_mode != 'line' and pixels_h + 1e-6 < select_h):
+            skipped_pixels += 1
+            continue
         fov_reserve_w = ((actual_fov_w / max(work_fov_w, 1e-6)) - 1.0) * 100.0
         fov_reserve_h = 0.0 if scan_mode == 'line' else (
             (actual_fov_h / max(work_fov_h, 1e-6)) - 1.0
@@ -920,8 +1022,6 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
 
         # Проверка пропорций уже с учётом выбранного поворота сенсора
         req_ratio = work_fov_w / max(work_fov_h, 1)
-        cam_res = camera['resolution']
-        oriented_w, oriented_h = (cam_res[1], cam_res[0]) if rotated else cam_res
         cam_ratio = oriented_w / max(oriented_h, 1)
 
         ratio_diff = abs(req_ratio - cam_ratio)
@@ -953,6 +1053,9 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             variant_warnings.append(lighting_model)
         if lens is not None:
             compat = check_camera_lens_compatibility(camera, lens)
+            if any("виньетирование" in note for note in compat):
+                skipped_vignette += 1
+                continue
             if compat:
                 variant_warnings.extend(compat)
         iface_notes = check_camera_interface_notes(camera, req.server_distance_m)
@@ -1018,6 +1121,14 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             warnings.append(
                 f"{skipped_fov} комплектов отброшены: объектив не подходит по FOV."
             )
+        if skipped_pixels:
+            warnings.append(
+                f"{skipped_pixels} комплектов отброшены: на требуемом поле не хватает пикселей."
+            )
+        if skipped_vignette:
+            warnings.append(
+                f"{skipped_vignette} комплектов отброшены: объектив не закрывает сенсор."
+            )
 
     # Перспектива
     if variants:
@@ -1064,7 +1175,7 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             f"Доступны: {', '.join(AVAILABLE_LENS_MOUNTS)}."
         )
 
-    return CameraRecommendation(
+    rec = CameraRecommendation(
         variants=variants,
         fps_required=round(fps_required, 1),
         max_exposure_time_ms=round(max_exposure_ms, 3),
@@ -1093,5 +1204,15 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         compatibility_notes=compatibility_notes,
         warnings=warnings,
     )
+    if (
+        scan_mode != "line"
+        and not rec.variants
+        and _split_boost < 6
+        and (skipped_pixels or skipped_no_lens or skipped_fov)
+    ):
+        retry = select_camera_system(req, _split_boost=_split_boost + 1)
+        if retry.variants:
+            return retry
+    return rec
 
 

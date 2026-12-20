@@ -89,7 +89,7 @@ class CustomerRequirements:
     overlap_pct: float = 20.0
     task_type: str = "inspection"
     object_speed_mm_s: float = 0.0
-    shift_ratio: float = 0.5
+    shift_ratio: float = 0.3
     lighting_mode: str = "auto"
     scan_mode: str = "area"
     min_ip_rating: int = 0

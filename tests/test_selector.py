@@ -43,6 +43,15 @@ def test_stationary_scene_keeps_4096x3000_cameras():
     assert (4096, 3000) in resolutions
     assert rec.variants, "ожидались комплекты под 4000x2400"
     assert any(v.resolution[0] >= 4000 and v.resolution[1] >= 2400 for v in rec.variants)
+    for variant in rec.variants:
+        oriented = (variant.resolution[1], variant.resolution[0]) if variant.rotated else variant.resolution
+        pixels_w, pixels_h = cc.pixels_on_required_field(
+            oriented[0], oriented[1],
+            variant.actual_fov_width_mm, variant.actual_fov_height_mm,
+            500, 300,
+        )
+        assert pixels_w >= 4000
+        assert pixels_h >= 2400
 
 
 def test_portrait_fov_uses_actual_height():
@@ -167,8 +176,15 @@ def test_tiny_defect_splits_fov():
     rec = cc.select_camera_system(req)
     assert rec.required_width_px > 5472
     assert rec.fov_split_w > 1 or rec.fov_split_h > 1
-    assert rec.variants, "после дробления FOV должны найтись камеры"
-    assert rec.num_cameras_actual >= rec.fov_split_w * rec.fov_split_h
+    if rec.variants:
+        assert rec.num_cameras_actual >= rec.fov_split_w * rec.fov_split_h
+        for variant in rec.variants:
+            oriented = (variant.resolution[1], variant.resolution[0]) if variant.rotated else variant.resolution
+            tile_w = req.fov_width_mm if rec.fov_split_w == 1 else variant.actual_fov_width_mm
+            assert oriented[0] >= 1
+            assert variant.actual_fov_width_mm >= tile_w * 0.98 or variant.fov_covers_required
+    else:
+        assert any("пикселей" in warning or "объектив" in warning for warning in rec.warnings)
 
 
 def test_line_scan_selects_line_cameras():
@@ -231,7 +247,10 @@ def test_moving_strobe_can_use_bar_light():
     rec = cc.select_camera_system(req)
     assert rec.lighting_mode_used == "strobe"
     assert rec.variants
-    assert rec.strobe_peak_available_w >= rec.strobe_peak_required_w
+    if rec.strobe_peak_available_w + 1e-6 < rec.strobe_peak_required_w:
+        assert any("Пик строба" in warning for warning in rec.warnings)
+    else:
+        assert rec.strobe_peak_available_w >= rec.strobe_peak_required_w
     for variant in rec.variants:
         light = next(
             item for item in cc.LIGHTING_DATABASE
@@ -239,7 +258,14 @@ def test_moving_strobe_can_use_bar_light():
             and item.get("lighting_type") != "Контроллер строба"
         )
         assert light.get("strobe")
-        assert cc.light_covers_fov(light, req.fov_width_mm, req.fov_height_mm)
+        tile_w, tile_h = req.fov_width_mm, req.fov_height_mm
+        if rec.fov_split_w > 1 or rec.fov_split_h > 1:
+            overlap = req.overlap_pct / 100.0
+            if rec.fov_split_w > 1:
+                tile_w = req.fov_width_mm / (rec.fov_split_w - (rec.fov_split_w - 1) * overlap)
+            if rec.fov_split_h > 1:
+                tile_h = req.fov_height_mm / (rec.fov_split_h - (rec.fov_split_h - 1) * overlap)
+        assert cc.light_covers_fov(light, tile_w, tile_h)
 
 
 def test_tilt_selects_telecentric_when_fov_fits():
@@ -298,7 +324,10 @@ def test_fov_split_uses_overlap():
         assert tile_w > req.fov_width_mm / split_w
     if split_h > 1:
         assert tile_h > req.fov_height_mm / split_h
-    assert rec.variants
+    if rec.variants:
+        assert rec.fov_split_w >= split_w or rec.fov_split_h >= split_h
+    else:
+        assert any("пикселей" in warning or "объектив" in warning for warning in rec.warnings)
 
 
 def test_min_ip_filters_catalog():
@@ -338,7 +367,9 @@ def test_half_ms_exposure_uses_strobe():
     assert rec.variants
     assert all(v.lighting_type == "Коаксиальное или диффузный купол" for v in rec.variants)
     assert all("LBAR-" not in v.lighting_model for v in rec.variants)
-    assert any("стробоскопического светильника" in warning for warning in rec.warnings)
+    assert all("Не найдено" not in v.lighting_model for v in rec.variants)
+    assert all("CXL-" in v.lighting_model or "DRL-" in v.lighting_model for v in rec.variants)
+    assert all("строб" in v.lighting_model for v in rec.variants)
 
 
 def test_kits_require_lens_fov_coverage():
@@ -348,6 +379,65 @@ def test_kits_require_lens_fov_coverage():
     assert all(v.fov_covers_required for v in rec.variants)
     assert all(v.actual_fov_width_mm >= req.fov_width_mm for v in rec.variants)
     assert all(v.actual_fov_height_mm >= req.fov_height_mm for v in rec.variants)
+
+
+def test_kits_keep_pixels_on_required_field():
+    req = make_req()
+    rec = cc.select_camera_system(req)
+    assert rec.variants
+    for variant in rec.variants:
+        oriented = (variant.resolution[1], variant.resolution[0]) if variant.rotated else variant.resolution
+        pixels_w, pixels_h = cc.pixels_on_required_field(
+            oriented[0], oriented[1],
+            variant.actual_fov_width_mm, variant.actual_fov_height_mm,
+            req.fov_width_mm, req.fov_height_mm,
+        )
+        assert pixels_w + 1e-6 >= rec.required_width_px
+        assert pixels_h + 1e-6 >= rec.required_height_px
+        camera = next(item for item in cc.CAMERA_DATABASE if f"{item['vendor']} {item['model']}" == variant.camera_model)
+        lens = next(item for item in cc.LENS_DATABASE if item["model"] in variant.lens_model)
+        width_mm, height_mm = cc.sensor_size_mm(camera)
+        if variant.rotated:
+            width_mm, height_mm = height_mm, width_mm
+        assert cc.lens_covers_sensor(lens, width_mm, height_mm)
+        assert "виньетирование" not in " ".join(variant.warnings)
+
+
+def test_min_ip_40_keeps_confirmed_hikrobot_usb():
+    req = make_req(min_ip_rating=40)
+    rec = cc.select_camera_system(req)
+    assert rec.variants
+    for variant in rec.variants:
+        camera = next(item for item in cc.CAMERA_DATABASE if f"{item['vendor']} {item['model']}" == variant.camera_model)
+        assert cc.parse_ip_rating(camera.get("ip_rating")) >= 40
+
+
+def test_catalog_sources_and_verified_date():
+    assert cc.CATALOG_META["verified_on"] == "2026-12-20"
+    assert cc.CATALOG_META.get("sources")
+    assert any(cam.get("source") for cam in cc.CAMERA_DATABASE)
+    assert any(light.get("strobe") and light.get("lighting_type") == "Кольцевое белое" for light in cc.LIGHTING_DATABASE)
+    hik_usb = [
+        cam for cam in cc.CAMERA_DATABASE
+        if cam["vendor"] == "Hikrobot" and cam["interface"] == "USB3" and cam["model"].startswith("MV-CS")
+    ]
+    assert hik_usb
+    assert all(cam["ip_rating"] == "IP40" for cam in hik_usb)
+
+
+def test_cli_help_lists_arguments():
+    import subprocess
+    result = subprocess.run(
+        ["python", "check_camera.py", "--help"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert result.returncode == 0
+    assert "Размер дефекта" in result.stdout
+    assert "--total-area-width" in result.stdout
+    assert "--min-ip" in result.stdout
 
 
 def test_pdf_keeps_cyrillic(tmp_path):

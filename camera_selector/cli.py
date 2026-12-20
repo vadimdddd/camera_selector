@@ -30,53 +30,88 @@ def parse_args():
         description="Калькулятор подбора камеры и освещения (USB3/GigE).",
     )
 
-    parser.add_argument("--defect-size", type=float, default=0.5)
+    parser.add_argument("--defect-size", type=float, default=0.5,
+                        help="Размер дефекта, мм.")
     parser.add_argument("--defect-type", type=str, default="displacement",
-                        choices=["scratch", "chip", "displacement", "missing", "color", "crack"])
+                        choices=["scratch", "chip", "displacement", "missing", "color", "crack"],
+                        help="Тип дефекта.")
     parser.add_argument("--material", type=str, default="metal",
-                        choices=["metal", "plastic", "glass", "fabric", "ceramic"])
+                        choices=["metal", "plastic", "glass", "fabric", "ceramic"],
+                        help="Материал объекта.")
     parser.add_argument("--reflectivity", type=str, default="semi_matte",
-                        choices=["matte", "semi_matte", "glossy", "mirror"])
+                        choices=["matte", "semi_matte", "glossy", "mirror"],
+                        help="Отражательность поверхности.")
     parser.add_argument("--contrast", type=str, default="dark_on_light",
-                        choices=["dark_on_light", "light_on_dark", "color"])
-    parser.add_argument("--fov-width", type=float, default=500)
-    parser.add_argument("--fov-height", type=float, default=300)
-    parser.add_argument("--working-distance", type=float, default=800)
-    parser.add_argument("--line-speed", type=float, default=0)
-    parser.add_argument("--part-spacing", type=float, default=200)
-    parser.add_argument("--images-per-part", type=int, default=1)
-    parser.add_argument("--is-moving", action="store_true")
-    parser.add_argument("--min-pixels", type=int, default=4)
+                        choices=["dark_on_light", "light_on_dark", "color"],
+                        help="Контраст дефекта относительно фона.")
+    parser.add_argument("--fov-width", type=float, default=500,
+                        help="Ширина поля зрения, мм.")
+    parser.add_argument("--fov-height", type=float, default=300,
+                        help="Высота поля зрения, мм.")
+    parser.add_argument("--working-distance", type=float, default=800,
+                        help="Рабочая дистанция, мм.")
+    parser.add_argument("--line-speed", type=float, default=0,
+                        help="Скорость линии, мм/с.")
+    parser.add_argument("--part-spacing", type=float, default=200,
+                        help="Расстояние между деталями, мм.")
+    parser.add_argument("--images-per-part", type=int, default=1,
+                        help="Число кадров на одну деталь.")
+    parser.add_argument("--is-moving", action="store_true",
+                        help="Объект движется: нужен Global Shutter.")
+    parser.add_argument("--min-pixels", type=int, default=4,
+                        help="Минимум пикселей на дефект.")
     parser.add_argument("--ambient-light", type=str, default="normal",
-                        choices=["bright", "normal", "dim", "dark"])
+                        choices=["bright", "normal", "dim", "dark"],
+                        help="Освещение цеха.")
     parser.add_argument("--budget", type=str, default="medium",
-                        choices=["low", "medium", "high"])
-    parser.add_argument("--num-cameras", type=int, default=1)
+                        choices=["low", "medium", "high"],
+                        help="Бюджет станции: low $3000, medium $10000, high $100000.")
+    parser.add_argument("--num-cameras", type=int, default=1,
+                        help="Минимальное число камер.")
     parser.add_argument("--mount", type=str, default="C",
-                        choices=AVAILABLE_LENS_MOUNTS or ["C", "CS", "M42"])
+                        choices=AVAILABLE_LENS_MOUNTS or ["C", "CS", "M42"],
+                        help="Предпочтительное крепление объектива.")
     parser.add_argument("--scan-mode", type=str, default="area",
-                        choices=["area", "line"])
+                        choices=["area", "line"],
+                        help="Режим камеры: area или line.")
     parser.add_argument("--min-ip", type=int, default=0,
-                        help="Минимальный IP камеры, например 67. 0 — без фильтра.")
-    parser.add_argument("--tilt", type=float, default=0.0)
-    parser.add_argument("--server-distance", type=float, default=3.0)
-    parser.add_argument("--total-area-width", type=float, default=0)
-    parser.add_argument("--total-area-height", type=float, default=0)
-    parser.add_argument("--overlap-pct", type=float, default=20.0)
+                        help="Минимальный IP камеры, например 40. 0 — без фильтра.")
+    parser.add_argument("--tilt", type=float, default=0.0,
+                        help="Наклон камеры, градусы.")
+    parser.add_argument("--server-distance", type=float, default=3.0,
+                        help="Расстояние до сервера, м.")
+    parser.add_argument("--total-area-width", type=float, default=0,
+                        help="Ширина зоны покрытия, м. 0 — не задано.")
+    parser.add_argument("--total-area-height", type=float, default=0,
+                        help="Высота зоны покрытия, м. 0 — не задано.")
+    parser.add_argument("--overlap-pct", type=float, default=20.0,
+                        help="Перекрытие кадров, проценты.")
     parser.add_argument("--task-type", type=str, default="inspection",
-                        choices=["inspection", "tracking", "detection"])
-    parser.add_argument("--object-speed", type=float, default=0)
-    parser.add_argument("--shift-ratio", type=float, default=0.3)
+                        choices=["inspection", "tracking", "detection"],
+                        help="Тип задачи.")
+    parser.add_argument("--object-speed", type=float, default=0,
+                        help="Скорость объекта для tracking, мм/с.")
+    parser.add_argument("--shift-ratio", type=float, default=0.3,
+                        help="Допустимое смещение как доля размера объекта.")
     parser.add_argument("--lighting", type=str, default="auto",
-                        choices=["auto", "on", "off"])
-    parser.add_argument("--gui", action="store_true")
-    parser.add_argument("--pdf", action="store_true")
-    parser.add_argument("--csv", action="store_true")
-    parser.add_argument("--plots", action="store_true")
-    parser.add_argument("--all", action="store_true")
-    parser.add_argument("--compare", action="store_true")
-    parser.add_argument("--compare-file", type=str, default="")
-    parser.add_argument("--compare-json", type=str, default="")
+                        choices=["auto", "on", "off"],
+                        help="Режим света: auto, on или off.")
+    parser.add_argument("--gui", action="store_true",
+                        help="Запустить веб-интерфейс Gradio.")
+    parser.add_argument("--pdf", action="store_true",
+                        help="Сохранить PDF-отчёт.")
+    parser.add_argument("--csv", action="store_true",
+                        help="Сохранить CSV-отчёт.")
+    parser.add_argument("--plots", action="store_true",
+                        help="Сохранить графики.")
+    parser.add_argument("--all", action="store_true",
+                        help="Сохранить PDF, CSV и графики.")
+    parser.add_argument("--compare", action="store_true",
+                        help="Сравнить встроенные сцены.")
+    parser.add_argument("--compare-file", type=str, default="",
+                        help="JSON-файл сцен для сравнения.")
+    parser.add_argument("--compare-json", type=str, default="",
+                        help="JSON-строка сцен для сравнения.")
 
     return parser.parse_args()
 

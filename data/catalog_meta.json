@@ -1,4 +1,23 @@
 {
-  "verified_on": "2026-12-18",
-  "note": "Цены каталога указаны в USD."
+  "verified_on": "2026-12-20",
+  "note": "Цены каталога указаны в USD. IP обновлён только там, где рейтинг есть в даташите или официальной документации.",
+  "ip_policy": "Basler ace/ace 2: IP30. Hikrobot CA/CE: IP30. Hikrobot USB CU/CS: IP40. Hikrobot GigE CU: IP30. Hikrobot MV-CL042: IP40. Daheng, Huaray и Bopixel: официальный IP не подтверждён, оставлено консервативное IP30.",
+  "sources": {
+    "cameras": [
+      "https://docs.baslerweb.com/",
+      "https://www.hikrobotics.com/",
+      "https://en.daheng-imaging.com/",
+      "https://www.irayple.com/"
+    ],
+    "lenses": [
+      "https://www.computar-global.com/",
+      "https://www.kowavision.com/",
+      "https://schneiderkreuznach.com/",
+      "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/hf-ha-1s-series"
+    ],
+    "lighting": [
+      "https://www.ccs-grp.com/",
+      "https://www.ccs-grp.com/products/model/3311"
+    ]
+  }
 }

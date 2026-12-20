@@ -17,7 +17,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "VGA @ 200 FPS."
+    "notes": "VGA @ 200 FPS. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA003-20UM",
@@ -37,7 +38,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "VGA @ 200 FPS. USB3."
+    "notes": "VGA @ 200 FPS. USB3. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA003-20UC",
@@ -57,7 +59,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "VGA @ 200 FPS, цветная."
+    "notes": "VGA @ 200 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA013-20GM",
@@ -77,7 +80,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS."
+    "notes": "1.3 Мп @ 60 FPS. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA013-20GC",
@@ -97,7 +101,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS, цветная."
+    "notes": "1.3 Мп @ 60 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA013-20UM",
@@ -117,7 +122,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 90 FPS. USB3."
+    "notes": "1.3 Мп @ 90 FPS. USB3. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA050-10GM",
@@ -137,7 +143,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS."
+    "notes": "5 Мп @ 23 FPS. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA050-10GC",
@@ -157,7 +164,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS, цветная."
+    "notes": "5 Мп @ 23 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA050-20UM",
@@ -177,7 +185,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 40 FPS. USB3."
+    "notes": "5 Мп @ 40 FPS. USB3. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA050-20UC",
@@ -197,7 +206,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 40 FPS, цветная."
+    "notes": "5 Мп @ 40 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA060-10GM",
@@ -217,7 +227,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 30 FPS. Rolling."
+    "notes": "6 Мп @ 30 FPS. Rolling. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CA120-10GM",
@@ -237,7 +248,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS."
+    "notes": "12 Мп @ 10 FPS. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS003-10UM",
@@ -256,8 +268,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 6.9,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "VGA @ 360 FPS, Sony."
+    "ip_rating": "IP40",
+    "notes": "VGA @ 360 FPS, Sony. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS003-10UC",
@@ -276,8 +289,9 @@
     "mono_color": "Color",
     "pixel_size_um": 6.9,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "VGA @ 360 FPS, цветная."
+    "ip_rating": "IP40",
+    "notes": "VGA @ 360 FPS, цветная. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS004-10GM",
@@ -297,7 +311,8 @@
     "pixel_size_um": 6.9,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "0.4 Мп @ 260 FPS, Sony."
+    "notes": "0.4 Мп @ 260 FPS, Sony. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS013-10GM",
@@ -317,7 +332,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 88 FPS. Sony."
+    "notes": "1.3 Мп @ 88 FPS. Sony. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS013-10GC",
@@ -337,7 +353,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 88 FPS, цветная."
+    "notes": "1.3 Мп @ 88 FPS, цветная. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS013-10UM",
@@ -356,8 +373,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 150 FPS. USB3."
+    "ip_rating": "IP40",
+    "notes": "1.3 Мп @ 150 FPS. USB3. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS013-10UC",
@@ -376,8 +394,9 @@
     "mono_color": "Color",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 150 FPS, цветная."
+    "ip_rating": "IP40",
+    "notes": "1.3 Мп @ 150 FPS, цветная. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS016-10GM",
@@ -397,7 +416,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 80 FPS. Sony."
+    "notes": "1.6 Мп @ 80 FPS. Sony. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS016-10GC",
@@ -417,7 +437,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 80 FPS, цветная."
+    "notes": "1.6 Мп @ 80 FPS, цветная. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS016-10UM",
@@ -436,8 +457,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 160 FPS. USB3."
+    "ip_rating": "IP40",
+    "notes": "1.6 Мп @ 160 FPS. USB3. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS020-10GM",
@@ -457,7 +479,8 @@
     "pixel_size_um": 4.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 60 FPS. Sony."
+    "notes": "2 Мп @ 60 FPS. Sony. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS020-10UC",
@@ -476,8 +499,9 @@
     "mono_color": "Color",
     "pixel_size_um": 4.5,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "2 Мп @ 60 FPS, цветная."
+    "ip_rating": "IP40",
+    "notes": "2 Мп @ 60 FPS, цветная. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS050-10GM",
@@ -497,7 +521,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS. Sony."
+    "notes": "5 Мп @ 23 FPS. Sony. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS050-10GC",
@@ -517,7 +542,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS, цветная."
+    "notes": "5 Мп @ 23 FPS, цветная. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS050-30UM",
@@ -536,8 +562,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "5 Мп @ 60 FPS. USB3."
+    "ip_rating": "IP40",
+    "notes": "5 Мп @ 60 FPS. USB3. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS050-30UC",
@@ -556,8 +583,9 @@
     "mono_color": "Color",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "5 Мп @ 60 FPS, цветная."
+    "ip_rating": "IP40",
+    "notes": "5 Мп @ 60 FPS, цветная. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS060-10GM",
@@ -577,7 +605,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 18 FPS."
+    "notes": "6 Мп @ 18 FPS. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS060-10GC",
@@ -597,7 +626,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 18 FPS, цветная."
+    "notes": "6 Мп @ 18 FPS, цветная. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS080-10GM",
@@ -617,7 +647,8 @@
     "pixel_size_um": 2.74,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "8 Мп @ 15 FPS."
+    "notes": "8 Мп @ 15 FPS. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS120-10GM",
@@ -637,7 +668,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS. Sony."
+    "notes": "12 Мп @ 10 FPS. Sony. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS120-10UC",
@@ -656,8 +688,9 @@
     "mono_color": "Color",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS, цветная."
+    "ip_rating": "IP40",
+    "notes": "12 Мп @ 10 FPS, цветная. IP40 по даташиту Hikrobot USB CS, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CS200-10GM",
@@ -676,8 +709,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 2.4,
     "poe_support": true,
-    "ip_rating": "IP30",
-    "notes": "20 Мп @ 5 FPS."
+    "ip_rating": "IP40",
+    "notes": "20 Мп @ 5 FPS. IP40 по даташиту Hikrobot MV-CS200-10GM/GC, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU003-10UM",
@@ -696,8 +730,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "VGA @ 260 FPS."
+    "ip_rating": "IP40",
+    "notes": "VGA @ 260 FPS. IP40 по даташиту Hikrobot USB CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU003-10GM",
@@ -717,7 +752,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "VGA @ 260 FPS. Самый дешёвый."
+    "notes": "VGA @ 260 FPS. Самый дешёвый. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU004-10UM",
@@ -736,8 +772,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 6.9,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "0.4 Мп @ 250 FPS."
+    "ip_rating": "IP40",
+    "notes": "0.4 Мп @ 250 FPS. IP40 по даташиту Hikrobot USB CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU013-10GM",
@@ -757,7 +794,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 100 FPS."
+    "notes": "1.3 Мп @ 100 FPS. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU013-10GC",
@@ -777,7 +815,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 100 FPS, цветная."
+    "notes": "1.3 Мп @ 100 FPS, цветная. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU013-20UM",
@@ -796,8 +835,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 160 FPS."
+    "ip_rating": "IP40",
+    "notes": "1.3 Мп @ 160 FPS. IP40 по даташиту Hikrobot USB CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU016-10GM",
@@ -817,7 +857,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 80 FPS."
+    "notes": "1.6 Мп @ 80 FPS. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU020-10GM",
@@ -837,7 +878,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 60 FPS."
+    "notes": "2 Мп @ 60 FPS. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU050-10GM",
@@ -857,7 +899,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS."
+    "notes": "5 Мп @ 23 FPS. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU050-10GC",
@@ -877,7 +920,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS, цветная."
+    "notes": "5 Мп @ 23 FPS, цветная. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU050-20GM",
@@ -897,7 +941,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 40 FPS."
+    "notes": "5 Мп @ 40 FPS. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU060-10UM",
@@ -916,8 +961,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 2.4,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "6 Мп @ 30 FPS. USB3."
+    "ip_rating": "IP40",
+    "notes": "6 Мп @ 30 FPS. USB3. IP40 по даташиту Hikrobot USB CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU060-10GC",
@@ -937,7 +983,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 20 FPS, цветная."
+    "notes": "6 Мп @ 20 FPS, цветная. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU120-10GM",
@@ -957,7 +1004,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS."
+    "notes": "12 Мп @ 10 FPS. IP30 по даташиту Hikrobot GigE CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CU120-10UC",
@@ -976,8 +1024,9 @@
     "mono_color": "Color",
     "pixel_size_um": 3.45,
     "poe_support": false,
-    "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS, цветная."
+    "ip_rating": "IP40",
+    "notes": "12 Мп @ 10 FPS, цветная. IP40 по даташиту Hikrobot USB CU, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CH050-10UM",
@@ -997,7 +1046,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 74 FPS. USB3."
+    "notes": "5 Мп @ 74 FPS. USB3. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CH050-10GM",
@@ -1017,7 +1067,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 40 FPS."
+    "notes": "5 Мп @ 40 FPS. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CH089-10UM",
@@ -1037,7 +1088,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "9 Мп @ 45 FPS, 4K. USB3."
+    "notes": "9 Мп @ 45 FPS, 4K. USB3. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CH089-10GM",
@@ -1057,7 +1109,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "9 Мп @ 25 FPS, 4K."
+    "notes": "9 Мп @ 25 FPS, 4K. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CH120-10UM",
@@ -1077,7 +1130,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 32 FPS. USB3."
+    "notes": "12 Мп @ 32 FPS. USB3. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CH200-10GM",
@@ -1097,7 +1151,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 10 FPS."
+    "notes": "20 Мп @ 10 FPS. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CL021-40GM",
@@ -1117,7 +1172,8 @@
     "pixel_size_um": 7.0,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2K линейный, 40 кГц."
+    "notes": "2K линейный, 40 кГц. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CL042-91GC",
@@ -1136,8 +1192,9 @@
     "mono_color": "Color",
     "pixel_size_um": 3.5,
     "poe_support": true,
-    "ip_rating": "IP30",
-    "notes": "4K линейный, 91 кГц, цветной."
+    "ip_rating": "IP40",
+    "notes": "4K линейный, 91 кГц, цветной. IP40 по даташиту Hikrobot MV-CL042, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CL042-91GM",
@@ -1156,8 +1213,9 @@
     "mono_color": "Mono",
     "pixel_size_um": 3.5,
     "poe_support": true,
-    "ip_rating": "IP30",
-    "notes": "4K линейный, 91 кГц."
+    "ip_rating": "IP40",
+    "notes": "4K линейный, 91 кГц. IP40 по даташиту Hikrobot MV-CL042, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CL086-41GM",
@@ -1177,7 +1235,8 @@
     "pixel_size_um": 3.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "8K линейный, 41 кГц."
+    "notes": "8K линейный, 41 кГц. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CL104-23GC",
@@ -1197,7 +1256,8 @@
     "pixel_size_um": 3.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "10K линейный, 23 кГц, цветной."
+    "notes": "10K линейный, 23 кГц, цветной. В каталоге оставлен IP30: для этой модели нет отдельного подтверждённого даташита в сверке.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CE003-20GM",
@@ -1217,7 +1277,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "VGA @ 200 FPS. Entry-level."
+    "notes": "VGA @ 200 FPS. Entry-level. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CE013-50GM",
@@ -1237,7 +1298,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 50 FPS. Entry-level."
+    "notes": "1.3 Мп @ 50 FPS. Entry-level. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CE013-50GC",
@@ -1257,7 +1319,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 50 FPS, цветная."
+    "notes": "1.3 Мп @ 50 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CE060-10GC",
@@ -1277,7 +1340,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 20 FPS, цветная."
+    "notes": "6 Мп @ 20 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MV-CE120-10GC",
@@ -1297,7 +1361,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS, цветная."
+    "notes": "12 Мп @ 10 FPS, цветная. IP30 по даташиту Hikrobot, при установленном объективе и кабелях.",
+    "source": "https://www.hikrobotics.com/"
   },
   {
     "model": "MER-030-120UM",
@@ -1317,7 +1382,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "VGA @ 120 FPS. USB3."
+    "notes": "VGA @ 120 FPS. USB3. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-131-75GM",
@@ -1337,7 +1403,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 75 FPS."
+    "notes": "1.3 Мп @ 75 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-131-210U3M",
@@ -1357,7 +1424,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 210 FPS. USB3."
+    "notes": "1.3 Мп @ 210 FPS. USB3. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-132-43GC",
@@ -1377,7 +1445,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 43 FPS, цветная."
+    "notes": "1.3 Мп @ 43 FPS, цветная. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-200-20GM",
@@ -1397,7 +1466,8 @@
     "pixel_size_um": 4.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 20 FPS."
+    "notes": "2 Мп @ 20 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-230-168U3M",
@@ -1417,7 +1487,8 @@
     "pixel_size_um": 5.86,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2.3 Мп @ 168 FPS."
+    "notes": "2.3 Мп @ 168 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-500-7UM",
@@ -1437,7 +1508,8 @@
     "pixel_size_um": 2.2,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 7 FPS."
+    "notes": "5 Мп @ 7 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-500-14GM",
@@ -1457,7 +1529,8 @@
     "pixel_size_um": 2.2,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 14 FPS."
+    "notes": "5 Мп @ 14 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-1070-10GM",
@@ -1477,7 +1550,8 @@
     "pixel_size_um": 1.67,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "10 Мп @ 10 FPS."
+    "notes": "10 Мп @ 10 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER-2000-10GM",
@@ -1497,7 +1571,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 10 FPS."
+    "notes": "20 Мп @ 10 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-041-302U3M",
@@ -1517,7 +1592,8 @@
     "pixel_size_um": 6.9,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "0.4 Мп @ 302 FPS."
+    "notes": "0.4 Мп @ 302 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-041-302GM",
@@ -1537,7 +1613,8 @@
     "pixel_size_um": 6.9,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "0.4 Мп @ 302 FPS. GigE."
+    "notes": "0.4 Мп @ 302 FPS. GigE. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-051-25U3M",
@@ -1557,7 +1634,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "0.5 Мп @ 250 FPS."
+    "notes": "0.5 Мп @ 250 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-132-30U3C",
@@ -1577,7 +1655,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS, цветная."
+    "notes": "1.3 Мп @ 60 FPS, цветная. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-132-60U3M",
@@ -1597,7 +1676,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS."
+    "notes": "1.3 Мп @ 60 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-160-227U3M",
@@ -1617,7 +1697,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 227 FPS."
+    "notes": "1.6 Мп @ 227 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-160-130GM",
@@ -1637,7 +1718,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 130 FPS."
+    "notes": "1.6 Мп @ 130 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-202-60GM",
@@ -1657,7 +1739,8 @@
     "pixel_size_um": 4.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 60 FPS."
+    "notes": "2 Мп @ 60 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-231-41U3M",
@@ -1677,7 +1760,8 @@
     "pixel_size_um": 5.86,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2.3 Мп @ 41 FPS."
+    "notes": "2.3 Мп @ 41 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-231-50GM",
@@ -1697,7 +1781,8 @@
     "pixel_size_um": 5.86,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2.3 Мп @ 50 FPS."
+    "notes": "2.3 Мп @ 50 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-302-30GM",
@@ -1717,7 +1802,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "3 Мп @ 30 FPS."
+    "notes": "3 Мп @ 30 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-302-37U3M",
@@ -1737,7 +1823,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "3 Мп @ 37 FPS."
+    "notes": "3 Мп @ 37 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-302-60GM",
@@ -1757,7 +1844,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "3 Мп @ 60 FPS."
+    "notes": "3 Мп @ 60 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-302-125U3M",
@@ -1777,7 +1865,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "3 Мп @ 125 FPS."
+    "notes": "3 Мп @ 125 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-503-23U3M",
@@ -1797,7 +1886,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS."
+    "notes": "5 Мп @ 23 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-503-23GM",
@@ -1817,7 +1907,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS."
+    "notes": "5 Мп @ 23 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-503-36U3M",
@@ -1837,7 +1928,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 36 FPS."
+    "notes": "5 Мп @ 36 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-503-60GM",
@@ -1857,7 +1949,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 60 FPS."
+    "notes": "5 Мп @ 60 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-503-84U3M",
@@ -1877,7 +1970,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 84 FPS. USB3."
+    "notes": "5 Мп @ 84 FPS. USB3. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-503-84GM",
@@ -1897,7 +1991,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 84 FPS. GigE."
+    "notes": "5 Мп @ 84 FPS. GigE. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-630-18GM",
@@ -1917,7 +2012,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 18 FPS."
+    "notes": "6 Мп @ 18 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-630-30U3M",
@@ -1937,7 +2033,8 @@
     "pixel_size_um": 2.4,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 30 FPS."
+    "notes": "6 Мп @ 30 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-630-30GM",
@@ -1957,7 +2054,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 30 FPS."
+    "notes": "6 Мп @ 30 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-1000-7UM",
@@ -1977,7 +2075,8 @@
     "pixel_size_um": 1.67,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "10 Мп @ 7 FPS."
+    "notes": "10 Мп @ 7 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-1220-32U3M",
@@ -1997,7 +2096,8 @@
     "pixel_size_um": 1.85,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 32 FPS."
+    "notes": "12 Мп @ 32 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-1220-32GM",
@@ -2017,7 +2117,8 @@
     "pixel_size_um": 1.85,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 32 FPS."
+    "notes": "12 Мп @ 32 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-2000-8UM",
@@ -2037,7 +2138,8 @@
     "pixel_size_um": 2.4,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 8 FPS."
+    "notes": "20 Мп @ 8 FPS. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-702-20GM-L",
@@ -2057,7 +2159,8 @@
     "pixel_size_um": 7.0,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2K линейный, 52 кГц."
+    "notes": "2K линейный, 52 кГц. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-1204-13GM-L",
@@ -2077,7 +2180,8 @@
     "pixel_size_um": 3.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "4K линейный, 45 кГц."
+    "notes": "4K линейный, 45 кГц. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "MER2-2406-14GM-L",
@@ -2097,7 +2201,8 @@
     "pixel_size_um": 3.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "8K линейный, 28 кГц."
+    "notes": "8K линейный, 28 кГц. Официальные страницы MER/MER2 не указывают IP; оставлено консервативное IP30.",
+    "source": "https://en.daheng-imaging.com/"
   },
   {
     "model": "a2A1920-51gmPRO-CN",
@@ -2117,7 +2222,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2.3 MP @ 51 FPS. IMX392. docs.baslerweb.com."
+    "notes": "2.3 MP @ 51 FPS. IMX392. docs.baslerweb.com. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "a2A1920-160umPRO-CN",
@@ -2137,7 +2243,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2.3 MP @ 164 FPS USB3. IMX392. docs.baslerweb.com."
+    "notes": "2.3 MP @ 164 FPS USB3. IMX392. docs.baslerweb.com. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "a2A2590-60umPRO-CN",
@@ -2157,7 +2264,8 @@
     "pixel_size_um": 2.2,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 60 FPS."
+    "notes": "5 Мп @ 60 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "a2A2600-20gmPRO-CN",
@@ -2177,7 +2285,8 @@
     "pixel_size_um": 2.2,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 20 FPS."
+    "notes": "5 Мп @ 20 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA640-300gm-CN",
@@ -2197,7 +2306,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "VGA @ 300 FPS."
+    "notes": "VGA @ 300 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA1300-60gm-CN",
@@ -2217,7 +2327,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS."
+    "notes": "1.3 Мп @ 60 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA1600-20gm-CN",
@@ -2237,7 +2348,8 @@
     "pixel_size_um": 4.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 20 FPS."
+    "notes": "2 Мп @ 20 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA1920-40gm-CN",
@@ -2257,7 +2369,8 @@
     "pixel_size_um": 5.86,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2.3 MP @ 42 FPS. IMX249. docs.baslerweb.com."
+    "notes": "2.3 MP @ 42 FPS. IMX249. docs.baslerweb.com. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA1920-155um-CN",
@@ -2277,7 +2390,8 @@
     "pixel_size_um": 5.86,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2.3 MP @ 164 FPS USB3. IMX174. docs.baslerweb.com."
+    "notes": "2.3 MP @ 164 FPS USB3. IMX174. docs.baslerweb.com. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA2440-20gm-CN",
@@ -2297,7 +2411,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 20 FPS."
+    "notes": "5 Мп @ 20 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA2440-35um-CN",
@@ -2317,7 +2432,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 35 FPS. USB3."
+    "notes": "5 Мп @ 35 FPS. USB3. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA2500-14gm-CN",
@@ -2337,7 +2453,8 @@
     "pixel_size_um": 2.2,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 14 FPS."
+    "notes": "5 Мп @ 14 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA3800-14um-CN",
@@ -2357,7 +2474,8 @@
     "pixel_size_um": 1.67,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "10 Мп @ 14 FPS."
+    "notes": "10 Мп @ 14 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA4112-20um-CN",
@@ -2377,7 +2495,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 20 FPS."
+    "notes": "12 Мп @ 20 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA5472-5gm-CN",
@@ -2397,7 +2516,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 5 FPS."
+    "notes": "20 Мп @ 5 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "acA5472-17um-CN",
@@ -2417,7 +2537,8 @@
     "pixel_size_um": 2.4,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 17 FPS."
+    "notes": "20 Мп @ 17 FPS. IP30 по документации Basler ace / ace 2.",
+    "source": "https://docs.baslerweb.com/"
   },
   {
     "model": "BOP-UB003M",
@@ -2437,7 +2558,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "VGA @ 250 FPS. USB3."
+    "notes": "VGA @ 250 FPS. USB3. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB050M",
@@ -2457,7 +2579,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "0.5 Мп @ 250 FPS."
+    "notes": "0.5 Мп @ 250 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB120M",
@@ -2477,7 +2600,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 100 FPS."
+    "notes": "1.3 Мп @ 100 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB130M",
@@ -2497,7 +2621,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS."
+    "notes": "1.3 Мп @ 60 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB130C",
@@ -2517,7 +2642,8 @@
     "pixel_size_um": 4.8,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS, цветная."
+    "notes": "1.3 Мп @ 60 FPS, цветная. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB016M",
@@ -2537,7 +2663,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 130 FPS."
+    "notes": "1.6 Мп @ 130 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB200M",
@@ -2557,7 +2684,8 @@
     "pixel_size_um": 4.5,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 50 FPS."
+    "notes": "2 Мп @ 50 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB230M",
@@ -2577,7 +2705,8 @@
     "pixel_size_um": 5.86,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2.3 Мп @ 168 FPS."
+    "notes": "2.3 Мп @ 168 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB231M",
@@ -2597,7 +2726,8 @@
     "pixel_size_um": 5.86,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "2.3 Мп @ 41 FPS."
+    "notes": "2.3 Мп @ 41 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB500M",
@@ -2617,7 +2747,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS."
+    "notes": "5 Мп @ 23 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB500C",
@@ -2637,7 +2768,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS, цветная."
+    "notes": "5 Мп @ 23 FPS, цветная. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB630M",
@@ -2657,7 +2789,8 @@
     "pixel_size_um": 2.4,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 18 FPS."
+    "notes": "6 Мп @ 18 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB1200M",
@@ -2677,7 +2810,8 @@
     "pixel_size_um": 3.45,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS."
+    "notes": "12 Мп @ 10 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-UB2000M",
@@ -2697,7 +2831,8 @@
     "pixel_size_um": 2.4,
     "poe_support": false,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 5 FPS."
+    "notes": "20 Мп @ 5 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG050M",
@@ -2717,7 +2852,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "0.5 Мп @ 200 FPS."
+    "notes": "0.5 Мп @ 200 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG120M",
@@ -2737,7 +2873,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 88 FPS."
+    "notes": "1.3 Мп @ 88 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG130M",
@@ -2757,7 +2894,8 @@
     "pixel_size_um": 4.8,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.3 Мп @ 60 FPS."
+    "notes": "1.3 Мп @ 60 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG016M",
@@ -2777,7 +2915,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "1.6 Мп @ 80 FPS."
+    "notes": "1.6 Мп @ 80 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG200M",
@@ -2797,7 +2936,8 @@
     "pixel_size_um": 4.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2 Мп @ 50 FPS."
+    "notes": "2 Мп @ 50 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG231M",
@@ -2817,7 +2957,8 @@
     "pixel_size_um": 5.86,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2.3 Мп @ 41 FPS."
+    "notes": "2.3 Мп @ 41 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG500M",
@@ -2837,7 +2978,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS."
+    "notes": "5 Мп @ 23 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG500C",
@@ -2857,7 +2999,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "5 Мп @ 23 FPS, цветная."
+    "notes": "5 Мп @ 23 FPS, цветная. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG630M",
@@ -2877,7 +3020,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "6 Мп @ 18 FPS."
+    "notes": "6 Мп @ 18 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG1200M",
@@ -2897,7 +3041,8 @@
     "pixel_size_um": 3.45,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "12 Мп @ 10 FPS."
+    "notes": "12 Мп @ 10 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EG2000M",
@@ -2917,7 +3062,8 @@
     "pixel_size_um": 2.4,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "20 Мп @ 5 FPS."
+    "notes": "20 Мп @ 5 FPS. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EL2048M",
@@ -2937,7 +3083,8 @@
     "pixel_size_um": 7.0,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "2K линейный, 38 кГц."
+    "notes": "2K линейный, 38 кГц. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EL4096M",
@@ -2957,7 +3104,8 @@
     "pixel_size_um": 3.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "4K линейный, 28 кГц."
+    "notes": "4K линейный, 28 кГц. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "model": "BOP-EL8192M",
@@ -2977,7 +3125,8 @@
     "pixel_size_um": 3.5,
     "poe_support": true,
     "ip_rating": "IP30",
-    "notes": "8K линейный, 18 кГц."
+    "notes": "8K линейный, 18 кГц. Публичный каталог моделей BOP-* не найден; оставлено консервативное IP30.",
+    "source": ""
   },
   {
     "vendor": "Huaray",
@@ -2997,7 +3146,8 @@
     "price_usd": 180,
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
-    "notes": "0.3 MP @ 300 FPS. PYTHON300. Catalog iRAYPLE."
+    "notes": "0.3 MP @ 300 FPS. PYTHON300. Catalog iRAYPLE. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3017,7 +3167,8 @@
     "price_usd": 200,
     "mono_color": "Color",
     "pixel_size_um": 4.8,
-    "notes": "0.3 MP @ 300 FPS color."
+    "notes": "0.3 MP @ 300 FPS color. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3037,7 +3188,8 @@
     "price_usd": 280,
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
-    "notes": "1.3 MP @ 75 FPS. PYTHON1300."
+    "notes": "1.3 MP @ 75 FPS. PYTHON1300. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3057,7 +3209,8 @@
     "price_usd": 310,
     "mono_color": "Color",
     "pixel_size_um": 4.8,
-    "notes": "1.3 MP @ 75 FPS color."
+    "notes": "1.3 MP @ 75 FPS color. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3077,7 +3230,8 @@
     "price_usd": 300,
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
-    "notes": "1.3 MP @ 208 FPS USB3."
+    "notes": "1.3 MP @ 208 FPS USB3. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3097,7 +3251,8 @@
     "price_usd": 420,
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
-    "notes": "2.3 MP @ 50 FPS. PYTHON2000."
+    "notes": "2.3 MP @ 50 FPS. PYTHON2000. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3117,7 +3272,8 @@
     "price_usd": 260,
     "mono_color": "Mono",
     "pixel_size_um": 6.9,
-    "notes": "0.4 MP @ 300 FPS. IMX287."
+    "notes": "0.4 MP @ 300 FPS. IMX287. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3137,7 +3293,8 @@
     "price_usd": 340,
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
-    "notes": "1.6 MP @ 77 FPS. IMX273."
+    "notes": "1.6 MP @ 77 FPS. IMX273. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3157,7 +3314,8 @@
     "price_usd": 480,
     "mono_color": "Mono",
     "pixel_size_um": 5.86,
-    "notes": "2.3 MP @ 38.7 FPS. IMX249."
+    "notes": "2.3 MP @ 38.7 FPS. IMX249. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3177,7 +3335,8 @@
     "price_usd": 520,
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
-    "notes": "3.1 MP @ 36 FPS. IMX265."
+    "notes": "3.1 MP @ 36 FPS. IMX265. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3197,7 +3356,8 @@
     "price_usd": 560,
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
-    "notes": "5 MP @ 20 FPS. IMX264."
+    "notes": "5 MP @ 20 FPS. IMX264. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3217,7 +3377,8 @@
     "price_usd": 600,
     "mono_color": "Color",
     "pixel_size_um": 3.45,
-    "notes": "5 MP @ 20 FPS color. IMX264."
+    "notes": "5 MP @ 20 FPS color. IMX264. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3237,7 +3398,8 @@
     "price_usd": 540,
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
-    "notes": "5 MP @ 35 FPS USB3. IMX264."
+    "notes": "5 MP @ 35 FPS USB3. IMX264. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3257,7 +3419,8 @@
     "price_usd": 580,
     "mono_color": "Color",
     "pixel_size_um": 3.45,
-    "notes": "5 MP @ 35 FPS USB3 color."
+    "notes": "5 MP @ 35 FPS USB3 color. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3277,7 +3440,8 @@
     "price_usd": 380,
     "mono_color": "Mono",
     "pixel_size_um": 2.4,
-    "notes": "6.2 MP @ 18 FPS. IMX178 rolling."
+    "notes": "6.2 MP @ 18 FPS. IMX178 rolling. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3297,7 +3461,8 @@
     "price_usd": 780,
     "mono_color": "Mono",
     "pixel_size_um": 4.8,
-    "notes": "5 MP @ 20 FPS. PYTHON5000 1 inch."
+    "notes": "5 MP @ 20 FPS. PYTHON5000 1 inch. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3317,7 +3482,8 @@
     "price_usd": 980,
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
-    "notes": "8.9 MP @ 13 FPS. IMX267."
+    "notes": "8.9 MP @ 13 FPS. IMX267. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3337,7 +3503,8 @@
     "price_usd": 1100,
     "mono_color": "Mono",
     "pixel_size_um": 3.45,
-    "notes": "8.9 MP @ 32 FPS USB3. IMX267."
+    "notes": "8.9 MP @ 32 FPS USB3. IMX267. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3357,7 +3524,8 @@
     "price_usd": 800,
     "mono_color": "Mono",
     "pixel_size_um": 14.0,
-    "notes": "2K line scan 49 kHz."
+    "notes": "2K line scan 49 kHz. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3377,7 +3545,8 @@
     "price_usd": 950,
     "mono_color": "Mono",
     "pixel_size_um": 7.0,
-    "notes": "4K line scan 28 kHz."
+    "notes": "4K line scan 28 kHz. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
   },
   {
     "vendor": "Huaray",
@@ -3397,6 +3566,28 @@
     "price_usd": 1400,
     "mono_color": "Mono",
     "pixel_size_um": 7.0,
-    "notes": "8K line scan 13 kHz."
+    "notes": "8K line scan 13 kHz. Даташит A7500 не указывает IP; оставлено консервативное IP30.",
+    "source": "https://www.irayple.com/"
+  },
+  {
+    "model": "acA5472-17uc-CN",
+    "vendor": "Basler China",
+    "resolution": [
+      5472,
+      3648
+    ],
+    "sensor_format": "1\"",
+    "shutter": "Rolling",
+    "max_fps": 17,
+    "interface": "USB3",
+    "mount": "C",
+    "price_usd": 1650,
+    "type": "area",
+    "mono_color": "Color",
+    "pixel_size_um": 2.4,
+    "poe_support": false,
+    "ip_rating": "IP30",
+    "notes": "Цветная версия acA5472-17uc, 20 Мп @ 17 FPS. IP30 по документации Basler ace. Цена ориентировочная.",
+    "source": "https://docs.baslerweb.com/aca5472-17uc"
   }
 ]

@@ -5,8 +5,10 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 3.6,
     "price_usd": 250,
-    "notes": "74 мм. Мелкие детали.",
-    "diameter_mm": 74
+    "notes": "74 мм. Мелкие детали. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 74,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LDR2-100-W",
@@ -14,8 +16,10 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 5.0,
     "price_usd": 320,
-    "notes": "100 мм. Стандарт.",
-    "diameter_mm": 100
+    "notes": "100 мм. Стандарт. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 100,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LDR2-150-W",
@@ -23,8 +27,10 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 9.0,
     "price_usd": 500,
-    "notes": "150 мм. Крупные детали.",
-    "diameter_mm": 150
+    "notes": "150 мм. Крупные детали. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 150,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LDR2-200-W",
@@ -32,8 +38,10 @@
     "lighting_type": "Кольцевое белое",
     "power_w": 15.0,
     "price_usd": 750,
-    "notes": "200 мм.",
-    "diameter_mm": 200
+    "notes": "200 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 200,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "DRL-100-W",
@@ -41,8 +49,10 @@
     "lighting_type": "Диффузный купол",
     "power_w": 8.0,
     "price_usd": 600,
-    "notes": "Блики 100 мм.",
-    "diameter_mm": 100
+    "notes": "Блики 100 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 100,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "DRL-150-W",
@@ -50,8 +60,10 @@
     "lighting_type": "Диффузный купол",
     "power_w": 12.0,
     "price_usd": 850,
-    "notes": "Крупные зеркала.",
-    "diameter_mm": 150
+    "notes": "Крупные зеркала. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 150,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "DRL-200-W",
@@ -59,8 +71,10 @@
     "lighting_type": "Диффузный купол",
     "power_w": 18.0,
     "price_usd": 1100,
-    "notes": "Очень крупные зеркала.",
-    "diameter_mm": 200
+    "notes": "Очень крупные зеркала. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 200,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LFL-100-W",
@@ -68,8 +82,10 @@
     "lighting_type": "Тёмное поле (низкоугловое)",
     "power_w": 6.0,
     "price_usd": 450,
-    "notes": "Царапины 100 мм.",
-    "length_mm": 100
+    "notes": "Царапины 100 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "length_mm": 100,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LFL-150-W",
@@ -77,8 +93,10 @@
     "lighting_type": "Тёмное поле (низкоугловое)",
     "power_w": 9.0,
     "price_usd": 600,
-    "notes": "Царапины 150 мм.",
-    "length_mm": 150
+    "notes": "Царапины 150 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "length_mm": 150,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "BLP-100-W",
@@ -86,9 +104,11 @@
     "lighting_type": "Контровое (backlight)",
     "power_w": 10.0,
     "price_usd": 550,
-    "notes": "Силуэт 100 мм.",
+    "notes": "Силуэт 100 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
     "width_mm": 100,
-    "height_mm": 100
+    "height_mm": 100,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "BLP-200-W",
@@ -96,9 +116,11 @@
     "lighting_type": "Контровое (backlight)",
     "power_w": 18.0,
     "price_usd": 900,
-    "notes": "Силуэт 200 мм.",
+    "notes": "Силуэт 200 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
     "width_mm": 200,
-    "height_mm": 200
+    "height_mm": 200,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "CXL-100-W",
@@ -106,8 +128,10 @@
     "lighting_type": "Коаксиальное или диффузный купол",
     "power_w": 5.0,
     "price_usd": 500,
-    "notes": "Зеркала 100 мм.",
-    "diameter_mm": 100
+    "notes": "Зеркала 100 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 100,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "CXL-150-W",
@@ -115,8 +139,10 @@
     "lighting_type": "Коаксиальное или диффузный купол",
     "power_w": 8.0,
     "price_usd": 750,
-    "notes": "Зеркала 150 мм.",
-    "diameter_mm": 150
+    "notes": "Зеркала 150 мм. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "diameter_mm": 150,
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "RL-100",
@@ -125,7 +151,8 @@
     "power_w": 6.0,
     "price_usd": 280,
     "notes": "Общий контроль.",
-    "diameter_mm": 100
+    "diameter_mm": 100,
+    "source": ""
   },
   {
     "model": "DL-100",
@@ -134,7 +161,8 @@
     "power_w": 10.0,
     "price_usd": 700,
     "notes": "Блики.",
-    "diameter_mm": 100
+    "diameter_mm": 100,
+    "source": ""
   },
   {
     "model": "LF-100",
@@ -143,7 +171,8 @@
     "power_w": 7.0,
     "price_usd": 500,
     "notes": "Царапины.",
-    "length_mm": 100
+    "length_mm": 100,
+    "source": ""
   },
   {
     "model": "BL-100",
@@ -153,7 +182,8 @@
     "price_usd": 650,
     "notes": "Силуэт.",
     "width_mm": 100,
-    "height_mm": 100
+    "height_mm": 100,
+    "source": ""
   },
   {
     "model": "SVL-RL-100",
@@ -162,7 +192,8 @@
     "power_w": 4.5,
     "price_usd": 180,
     "notes": "Самый дешёвый.",
-    "diameter_mm": 100
+    "diameter_mm": 100,
+    "source": ""
   },
   {
     "model": "SVL-DL-100",
@@ -171,7 +202,8 @@
     "power_w": 8.5,
     "price_usd": 500,
     "notes": "Блики.",
-    "diameter_mm": 100
+    "diameter_mm": 100,
+    "source": ""
   },
   {
     "model": "SVL-LF-100",
@@ -180,7 +212,8 @@
     "power_w": 5.5,
     "price_usd": 380,
     "notes": "Царапины.",
-    "length_mm": 100
+    "length_mm": 100,
+    "source": ""
   },
   {
     "model": "SVL-BL-100",
@@ -190,7 +223,8 @@
     "price_usd": 450,
     "notes": "Силуэт.",
     "width_mm": 100,
-    "height_mm": 100
+    "height_mm": 100,
+    "source": ""
   },
   {
     "model": "PD3-5024-4-PI",
@@ -198,7 +232,9 @@
     "lighting_type": "Контроллер строба",
     "power_w": 0,
     "price_usd": 450,
-    "notes": "Контроллер импульсного света. Цена ориентировочная."
+    "notes": "Контроллер CCS PD3: постоянный свет и строб без overdrive. Исходная модель снята, актуальная замена PD3-5024-4-PI(A). Цена ориентировочная.",
+    "source": "https://www.ccs-grp.com/products/model/3311",
+    "strobe": false
   },
   {
     "model": "LNSP-300-W",
@@ -208,7 +244,8 @@
     "length_mm": 300,
     "price_usd": 900,
     "strobe": true,
-    "notes": "Линейный свет 300 мм, допускается строб. Мощность и цена ориентировочные."
+    "notes": "Линейный свет 300 мм, допускается строб. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LNSP-600-W",
@@ -218,7 +255,8 @@
     "length_mm": 600,
     "price_usd": 1400,
     "strobe": true,
-    "notes": "Линейный свет 600 мм, допускается строб. Мощность и цена ориентировочные."
+    "notes": "Линейный свет 600 мм, допускается строб. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LNSP-900-W",
@@ -228,7 +266,8 @@
     "length_mm": 900,
     "price_usd": 1900,
     "strobe": true,
-    "notes": "Линейный свет 900 мм, допускается строб. Мощность и цена ориентировочные."
+    "notes": "Линейный свет 900 мм, допускается строб. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LDR2-300-W",
@@ -237,7 +276,9 @@
     "power_w": 28.0,
     "diameter_mm": 300,
     "price_usd": 1100,
-    "notes": "Кольцо 300 мм. Мощность и цена ориентировочные."
+    "notes": "Кольцо 300 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LBAR-300-W",
@@ -247,7 +288,8 @@
     "length_mm": 300,
     "price_usd": 780,
     "strobe": true,
-    "notes": "Барный свет 300 мм, допускается строб. Мощность и цена ориентировочные."
+    "notes": "Барный свет 300 мм, допускается строб. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LBAR-600-W",
@@ -257,7 +299,8 @@
     "length_mm": 600,
     "price_usd": 1350,
     "strobe": true,
-    "notes": "Барный свет 600 мм, допускается строб. Мощность и цена ориентировочные."
+    "notes": "Барный свет 600 мм, допускается строб. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LBAR-900-W",
@@ -267,7 +310,8 @@
     "length_mm": 900,
     "price_usd": 1950,
     "strobe": true,
-    "notes": "Барный свет 900 мм, допускается строб. Мощность и цена ориентировочные."
+    "notes": "Барный свет 900 мм, допускается строб. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/"
   },
   {
     "model": "LFL-300-W",
@@ -276,7 +320,9 @@
     "power_w": 24.0,
     "length_mm": 300,
     "price_usd": 980,
-    "notes": "Тёмное поле 300 мм. Мощность и цена ориентировочные."
+    "notes": "Тёмное поле 300 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "LFL-600-W",
@@ -285,7 +331,9 @@
     "power_w": 48.0,
     "length_mm": 600,
     "price_usd": 1600,
-    "notes": "Тёмное поле 600 мм. Мощность и цена ориентировочные."
+    "notes": "Тёмное поле 600 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "BLP-400-W",
@@ -295,7 +343,9 @@
     "width_mm": 400,
     "height_mm": 300,
     "price_usd": 1450,
-    "notes": "Контровой свет 400x300 мм. Мощность и цена ориентировочные."
+    "notes": "Контровой свет 400x300 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "BLP-600-W",
@@ -305,7 +355,9 @@
     "width_mm": 600,
     "height_mm": 400,
     "price_usd": 2100,
-    "notes": "Контровой свет 600x400 мм. Мощность и цена ориентировочные."
+    "notes": "Контровой свет 600x400 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "DRL-300-W",
@@ -314,7 +366,9 @@
     "power_w": 32.0,
     "diameter_mm": 300,
     "price_usd": 1650,
-    "notes": "Купол 300 мм. Мощность и цена ориентировочные."
+    "notes": "Купол 300 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "CXL-300-W",
@@ -323,7 +377,9 @@
     "power_w": 22.0,
     "diameter_mm": 300,
     "price_usd": 1500,
-    "notes": "Коаксиальный свет 300 мм. Мощность и цена ориентировочные."
+    "notes": "Коаксиальный свет 300 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "DRL-600-W",
@@ -332,7 +388,9 @@
     "power_w": 64.0,
     "diameter_mm": 600,
     "price_usd": 1900,
-    "notes": "Купол 600 мм. Мощность и цена ориентировочные."
+    "notes": "Купол 600 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   },
   {
     "model": "CXL-600-W",
@@ -341,6 +399,8 @@
     "power_w": 48.0,
     "diameter_mm": 600,
     "price_usd": 1800,
-    "notes": "Коаксиальный свет 600 мм. Мощность и цена ориентировочные."
+    "notes": "Коаксиальный свет 600 мм. Мощность и цена ориентировочные. CCS 24 В: строб через контроллер PD3 без перегруза.",
+    "source": "https://www.ccs-grp.com/",
+    "strobe": true
   }
 ]
