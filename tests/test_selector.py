@@ -184,10 +184,13 @@ def test_line_scan_selects_line_cameras():
     assert rec.variants, "линейный режим должен находить line-камеры"
     assert all(v.camera_type == "line" for v in rec.variants)
     assert rec.fps_required > 1000
-    assert rec.lighting_mode_used != "strobe"
+    assert rec.max_exposure_time_ms < 0.5
+    assert rec.lighting_mode_used == "strobe"
+    assert rec.strobe_pulse_us > 0
     assert all(v.lighting_type == "Линейный свет" for v in rec.variants)
     assert all("Не найдено" not in v.lighting_model for v in rec.variants)
     assert all("LNSP-" in v.lighting_model for v in rec.variants)
+    assert all("строб" in v.lighting_model for v in rec.variants)
     assert any(light.get("lighting_type") == "Линейный свет" for light in cc.LIGHTING_DATABASE)
 
 
@@ -286,6 +289,30 @@ def test_min_ip_filters_catalog():
     rec = cc.select_camera_system(req)
     assert rec.variants == []
     assert any("IP67" in warning for warning in rec.warnings)
+
+
+def test_mirror_large_fov_keeps_diffuse_light():
+    req = make_req(
+        defect_size_mm=2.0,
+        defect_type=cc.DefectType.MISSING,
+        reflectivity=cc.Reflectivity.MIRROR,
+        lighting_mode="on",
+    )
+    rec = cc.select_camera_system(req)
+    assert rec.fov_split_w == 1 and rec.fov_split_h == 1
+    assert rec.variants
+    assert all(v.lighting_type == "Коаксиальное или диффузный купол" for v in rec.variants)
+    assert all("LBAR-" not in v.lighting_model for v in rec.variants)
+    assert all("CXL-600" in v.lighting_model or "DRL-600" in v.lighting_model for v in rec.variants)
+
+
+def test_kits_require_lens_fov_coverage():
+    req = make_req()
+    rec = cc.select_camera_system(req)
+    assert rec.variants
+    assert all(v.fov_covers_required for v in rec.variants)
+    assert all(v.actual_fov_width_mm >= req.fov_width_mm for v in rec.variants)
+    assert all(v.actual_fov_height_mm >= req.fov_height_mm for v in rec.variants)
 
 
 def test_pdf_keeps_cyrillic(tmp_path):

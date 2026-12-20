@@ -1,5 +1,6 @@
 """Визуализация, сравнение и текстовый отчёт."""
 import csv
+import math
 
 try:
     import matplotlib

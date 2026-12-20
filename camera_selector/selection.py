@@ -206,19 +206,6 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
         candidates.append(lens)
 
     if not candidates:
-        for lens in LENS_DATABASE:
-            if lens.get("type") == "telecentric":
-                continue
-            if preferred_mount and lens['mount'] != preferred_mount:
-                continue
-            lens_coverage = SENSOR_WIDTH_MM.get(lens['sensor_coverage'], 0)
-            if sensor_format != 'Line' and lens_coverage < coverage_needed:
-                continue
-            if lens['price_usd'] > budget_usd:
-                continue
-            candidates.append(lens)
-
-    if not candidates:
         return None
 
     candidates.sort(key=lambda x: abs(x['focal_length_mm'] - focal_length_target_mm))
@@ -282,6 +269,12 @@ def lights_of_type(lighting_type: str, budget_usd: float,
     return result
 
 
+DIFFUSE_LIGHTING_TYPES = {
+    "Коаксиальное или диффузный купол",
+    "Диффузный купол",
+}
+
+
 def resolve_lighting_type_for_fov(lighting_type: str, budget_usd: float,
                                   fov_width_mm: float, fov_height_mm: float,
                                   scan_mode: str = "area"):
@@ -289,6 +282,11 @@ def resolve_lighting_type_for_fov(lighting_type: str, budget_usd: float,
         return lighting_type, None
     if lights_of_type(lighting_type, budget_usd, fov_width_mm, fov_height_mm, scan_mode):
         return lighting_type, None
+    if lighting_type in DIFFUSE_LIGHTING_TYPES:
+        return lighting_type, (
+            f"{lighting_type} не закрывает FOV {fov_width_mm:.0f}×{fov_height_mm:.0f} мм. "
+            f"Для зеркал и бликующих поверхностей барный свет не подставляется."
+        )
     if lights_of_type("Барный свет", budget_usd, fov_width_mm, fov_height_mm, scan_mode):
         return (
             "Барный свет",
@@ -382,7 +380,9 @@ def needs_strobe(req, exposure_ms, lighting_power_w, lighting_type) -> bool:
     if req.lighting_mode == "off":
         return False
     if req.scan_mode == "line":
-        return False
+        if exposure_ms < 0.5:
+            return True
+        return lighting_power_w > max_continuous_power_w(lighting_type)
     if req.is_moving and exposure_ms < 0.5:
         return True
     return lighting_power_w > max_continuous_power_w(lighting_type)
@@ -634,7 +634,12 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
                 lighting_type, strobe_peak_required_w, light_budget, overdrive,
                 work_fov_w, work_fov_h, scan_mode
             )
-            if light is None and lighting_type != "Барный свет" and scan_mode != "line":
+            if (
+                light is None
+                and lighting_type != "Барный свет"
+                and lighting_type not in DIFFUSE_LIGHTING_TYPES
+                and scan_mode != "line"
+            ):
                 lighting_type = "Барный свет"
                 light, lighting_count, strobe_peak_available_w = select_strobe_array(
                     lighting_type, strobe_peak_required_w, light_budget, overdrive,
@@ -772,6 +777,7 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
     variants = []
     skipped_no_lens = 0
     skipped_budget = 0
+    skipped_fov = 0
     coverage_hfov = coverage_vfov = None
     for i, entry in enumerate(camera_options_list):
         camera = entry['camera']
@@ -878,10 +884,8 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
         else:
             fov_covers = actual_fov_w >= work_fov_w and actual_fov_h >= work_fov_h
         if not fov_covers:
-            fov_warnings.append(
-                f"Недобор FOV: факт {actual_fov_w:.0f}×{actual_fov_h:.0f} мм "
-                f"при требовании {work_fov_w:.0f}×{work_fov_h:.0f} мм."
-            )
+            skipped_fov += 1
+            continue
         fov_reserve_w = ((actual_fov_w / max(work_fov_w, 1e-6)) - 1.0) * 100.0
         fov_reserve_h = 0.0 if scan_mode == 'line' else (
             (actual_fov_h / max(work_fov_h, 1e-6)) - 1.0
@@ -988,6 +992,10 @@ def select_camera_system(req: CustomerRequirements) -> CameraRecommendation:
             warnings.append(
                 f"{skipped_budget} комплектов отброшены: цена станции выше бюджета "
                 f"${budget_limits[req.budget]:.0f}."
+            )
+        if skipped_fov:
+            warnings.append(
+                f"{skipped_fov} комплектов отброшены: объектив не закрывает требуемый FOV."
             )
 
     # Перспектива

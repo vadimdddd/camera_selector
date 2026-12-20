@@ -1,59 +1,255 @@
 # Camera & Lighting Selector
 
-Camera & Lighting Selector — инструмент для проектирования промышленных CV-систем.
-Подбирает камеру, объектив и освещение по требованиям заказчика (размер дефекта, FOV, скорость линии, материал, бюджет).
-База: промышленные камеры USB3/GigE (Hikrobot, Daheng Imaging, Basler China, Huaray, Wuxi Bopixel), объективы C/CS/M42/M72, телецентрики и источники освещения CCS / Advanced Illumination / Smart Vision Lights.
-Каталоги лежат в `data/cameras.json`, `data/lenses.json` и `data/lighting.json`.
-Код разнесён по пакету `camera_selector/`: каталоги, расчёт, свет, подбор, отчёт, экспорт, GUI и CLI.
-Точка входа по-прежнему `python check_camera.py`.
-Расчёт разрешения идёт по фактическим пикселям FOV и дефекта, без подъёма до сетки «стандартных» сенсоров.
-Для портретного FOV сенсор можно повернуть на 90°. Высота сенсора считается из размера пикселя и разрешения.
-На короткой выдержке калькулятор переключает свет на строб и сверяет пиковую мощность с каталогом. Свет подбирается и по мощности, и по размеру FOV.
-Если одной камеры не хватает по пикселям, поле дробится на несколько камер с перекрытием `--overlap-pct`.
-Линейный сканер включается флагом `--scan-mode line` и подбирает линейный свет по ширине ленты.
-При наклоне больше 5° калькулятор сначала ищет телецентрический объектив. Камеры можно отфильтровать флагом `--min-ip`.
-Для контроля цвета подбираются только цветные камеры. Комплект без объектива или дороже бюджета в выдачу не попадает.
-Экспорт PDF/CSV, GUI на Gradio, CLI.
+Инструмент для проектирования промышленных CV-систем. По требованиям заказчика подбирает камеру, объектив и освещение: размер дефекта, FOV, скорость линии, материал, бюджет.
 
-# Установка зависимостей
+Репозиторий: [github.com/vadimdddd/camera_selector](https://github.com/vadimdddd/camera_selector)
+
+Каталог сверен **2026-12-18**. Цены указаны в **USD**.
+
+## Возможности
+
+- Area- и line-scan камеры USB3 / GigE: Hikrobot, Daheng Imaging, Basler China, Huaray, Wuxi Bopixel
+- Разрешение считается по фактическим пикселям FOV и дефекта
+- Поворот сенсора на 90° для портретного поля
+- Объективы C / CS / M42 / M72 и телецентрики; комплект без покрытия FOV в выдачу не попадает
+- Свет подбирается по мощности и размеру поля; на короткой выдержке включается строб
+- Для зеркал купол или коаксиал не заменяется барным светом
+- Дробление FOV с перекрытием, фильтр `--min-ip`, только цветные камеры для контроля цвета
+- CLI, GUI на Gradio, экспорт PDF / CSV, сравнение сцен
+
+## Структура
+
+```text
+check_camera.py              точка входа
+camera_selector/
+  catalogs.py                загрузка JSON-каталогов
+  models.py                  требования, варианты, перечисления
+  calc.py                    разрешение, FOV, DOF, свет, трафик
+  lighting.py                решение, нужен ли дополнительный свет
+  selection.py               подбор камеры, объектива, света и комплекта
+  report.py                  текстовый отчёт, графики, сравнение
+  export.py                  PDF и CSV
+  gui.py                     Gradio
+  cli.py                     argparse
+data/
+  cameras.json               170 камер
+  lenses.json                46 объективов
+  lighting.json              37 источников света
+  catalog_meta.json          дата сверки каталога
+  fonts/DejaVuSans.ttf       шрифт для PDF с кириллицей
+configs.json                 пример сцен для --compare-file
+tests/test_selector.py       эталонные сцены
+```
+
+## Установка
+
+```bash
 pip install -r requirements.txt
+```
 
-# Тесты
+Для тестов:
+
+```bash
 pip install -r requirements-dev.txt
+```
+
+## Тесты
+
+```bash
 python -m pytest tests -q
+```
 
-# Без аргументов — подробная справка
-python check_camera.py
+CI гоняет те же тесты на Python 3.12.
 
-# Простой расчёт
-python check_camera.py --defect-size 0.5 --defect-type displacement \
-  --material metal --reflectivity semi_matte --contrast dark_on_light \
-  --fov-width 500 --fov-height 300 --working-distance 800
+## Запуск
 
-# С движением и экспортом
-python check_camera.py --defect-size 0.5 --defect-type displacement \
-  --material metal --reflectivity semi_matte --contrast dark_on_light \
-  --fov-width 500 --fov-height 300 --working-distance 800 \
-  --line-speed 1000 --part-spacing 200 --is-moving \
-  --budget medium --all
+Без аргументов скрипт печатает краткую подсказку. Полная справка:
 
-# С наклоном
-python check_camera.py --defect-size 0.3 --defect-type scratch \
-  --material glass --reflectivity glossy --contrast dark_on_light \
-  --fov-width 300 --fov-height 200 --working-distance 600 \
-  --tilt 15 --budget high --pdf --plots
+```bash
+python check_camera.py --help
+```
 
-# GUI
+### Простой расчёт
+
+```bash
+python check_camera.py --defect-size 0.5 --defect-type displacement --material metal --reflectivity semi_matte --contrast dark_on_light --fov-width 500 --fov-height 300 --working-distance 800
+```
+
+### Движение и полный экспорт
+
+```bash
+python check_camera.py --defect-size 0.5 --defect-type displacement --material metal --reflectivity semi_matte --contrast dark_on_light --fov-width 500 --fov-height 300 --working-distance 800 --line-speed 1000 --part-spacing 200 --is-moving --budget medium --all
+```
+
+`--all` сохраняет PDF, CSV и графики:
+
+```text
+camera_recommendation.pdf
+camera_recommendation.csv
+recommendation_plots.png
+```
+
+### Наклон камеры
+
+При `--tilt` больше 5° калькулятор сначала ищет телецентрический объектив.
+
+```bash
+python check_camera.py --defect-size 0.3 --defect-type scratch --material glass --reflectivity glossy --contrast dark_on_light --fov-width 300 --fov-height 200 --working-distance 600 --tilt 15 --budget high --pdf --plots
+```
+
+### Зеркальная поверхность
+
+```bash
+python check_camera.py --defect-size 2.0 --defect-type missing --material metal --reflectivity mirror --contrast dark_on_light --fov-width 500 --fov-height 300 --working-distance 800 --lighting on
+```
+
+### Линейный сканер
+
+```bash
+python check_camera.py --scan-mode line --mount M42 --defect-size 0.5 --defect-type displacement --material metal --reflectivity semi_matte --contrast dark_on_light --fov-width 300 --fov-height 300 --working-distance 800 --line-speed 500 --is-moving
+```
+
+### Зона покрытия
+
+```bash
+python check_camera.py --defect-size 0.5 --defect-type displacement --material metal --reflectivity semi_matte --contrast dark_on_light --fov-width 500 --fov-height 300 --working-distance 800 --total-area-width 3 --total-area-height 2 --overlap-pct 25
+```
+
+### GUI
+
+```bash
 python check_camera.py --gui
+```
 
-# Линейный сканер
-python check_camera.py --scan-mode line --mount M42 --defect-size 0.5 --defect-type displacement \
-  --material metal --reflectivity semi_matte --contrast dark_on_light \
-  --fov-width 300 --fov-height 300 --working-distance 800 \
-  --line-speed 500 --is-moving
+### Сравнение сцен
 
-# Сравнение
+Встроенные пресеты:
+
+```bash
 python check_camera.py --compare
+```
 
-# Сравнение из файла
+Сцены из файла:
+
+```bash
 python check_camera.py --compare-file configs.json
+```
+
+JSON-строка:
+
+```bash
+python check_camera.py --compare-json "[{\"name\":\"Статика\",\"is_moving\":false}]"
+```
+
+## Python API
+
+```python
+from camera_selector.models import (
+    Contrast,
+    CustomerRequirements,
+    DefectType,
+    Material,
+    Reflectivity,
+)
+from camera_selector.report import format_recommendation_text
+from camera_selector.selection import select_camera_system
+
+req = CustomerRequirements(
+    defect_size_mm=0.5,
+    defect_type=DefectType.DISPLACEMENT,
+    material=Material.METAL,
+    reflectivity=Reflectivity.SEMI_MATTE,
+    contrast=Contrast.DARK_ON_LIGHT,
+    fov_width_mm=500,
+    fov_height_mm=300,
+    working_distance_mm=800,
+    line_speed_mm_s=0,
+    part_spacing_mm=200,
+    images_per_part=1,
+    is_moving=False,
+)
+
+rec = select_camera_system(req)
+print(format_recommendation_text(rec, req))
+```
+
+## Основные аргументы CLI
+
+| Аргумент | Назначение | По умолчанию |
+| --- | --- | --- |
+| `--defect-size` | Размер дефекта, мм | `0.5` |
+| `--defect-type` | `scratch`, `chip`, `displacement`, `missing`, `color`, `crack` | `displacement` |
+| `--material` | `metal`, `plastic`, `glass`, `fabric`, `ceramic` | `metal` |
+| `--reflectivity` | `matte`, `semi_matte`, `glossy`, `mirror` | `semi_matte` |
+| `--contrast` | `dark_on_light`, `light_on_dark`, `color` | `dark_on_light` |
+| `--fov-width` / `--fov-height` | Поле зрения, мм | `500` / `300` |
+| `--working-distance` | Рабочая дистанция, мм | `800` |
+| `--line-speed` | Скорость линии, мм/с | `0` |
+| `--is-moving` | Объект движется | выкл. |
+| `--scan-mode` | `area` или `line` | `area` |
+| `--mount` | `C`, `CS`, `M12`, `M42`, `M58`, `M72`, `F` | `C` |
+| `--budget` | `low`, `medium`, `high` | `medium` |
+| `--lighting` | `auto`, `on`, `off` | `auto` |
+| `--min-ip` | Минимальный IP камеры, `0` — без фильтра | `0` |
+| `--tilt` | Наклон камеры, ° | `0` |
+| `--overlap-pct` | Перекрытие кадров, % | `20` |
+| `--pdf` / `--csv` / `--plots` / `--all` | Экспорт | выкл. |
+| `--gui` | Веб-интерфейс | выкл. |
+
+Бюджет станции: `low` = $3000, `medium` = $10000, `high` = $100000. На свет отводится 20% бюджета.
+
+## Как принимается решение
+
+1. Считаются требуемые пиксели: `FOV / дефект × мин. пикселей на дефект`.
+2. Если одной area-камеры не хватает, поле дробится с перекрытием `--overlap-pct`.
+3. Для движения и line-scan нужен Global Shutter. На выдержке короче 0.5 мс свет переключается на строб.
+4. Объектив обязан закрыть сенсор и требуемый FOV. Иначе комплект отбрасывается.
+5. Для цвета остаются только цветные камеры. Комплект дороже бюджета станции тоже отбрасывается.
+6. Варианты группируются по запасу: до ×1.10, ×1.11–1.20 и выше ×1.20.
+
+## Каталоги
+
+```json
+{
+  "verified_on": "2026-12-18",
+  "note": "Цены каталога указаны в USD."
+}
+```
+
+Файлы каталога:
+
+```text
+data/cameras.json
+data/lenses.json
+data/lighting.json
+data/catalog_meta.json
+```
+
+Пример сцены для сравнения:
+
+```json
+{
+  "name": "Линия",
+  "defect_size_mm": 0.5,
+  "defect_type": "displacement",
+  "fov_width_mm": 500,
+  "fov_height_mm": 300,
+  "working_distance_mm": 800,
+  "is_moving": true,
+  "line_speed_mm_s": 1000,
+  "budget": "medium"
+}
+```
+
+## Ограничения
+
+- Только USB3 Vision и GigE Vision. CoaXPress, 10GigE и Camera Link не поддерживаются.
+- В текущем каталоге камеры имеют IP30, поэтому `--min-ip 67` даёт пустую выдачу.
+- Расчёт освещённости оценочный: нужна проверка яркости на образце.
+- DOF считается с кружком рассеяния 0.005 мм.
+- Перспектива оценивается упрощённо, без полной проективной геометрии.
+- Для M12 и M58 в каталоге нет объективов, такие комплекты не собираются.
+
+## Лицензия
+
+MIT. См. файл [LICENSE](LICENSE).
