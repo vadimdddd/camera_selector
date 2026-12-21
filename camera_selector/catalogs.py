@@ -150,7 +150,8 @@ CAMERA_CATALOG = _dedup_cameras(
     [_normalize_camera(c) for c in _load_json("cameras.json")]
 )
 CAMERA_DATABASE = _dedup_cameras(_filter_cameras(CAMERA_CATALOG))
-LENS_DATABASE = _load_json("lenses.json")
+LENS_CATALOG = _load_json("lenses.json")
+LENS_DATABASE = [lens for lens in LENS_CATALOG if lens.get("verified") is not False]
 LIGHTING_DATABASE = _load_json("lighting.json")
 HOUSING_DATABASE = _load_json("housings.json")
 CATALOG_META = _load_json("catalog_meta.json")

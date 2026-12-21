@@ -6,8 +6,9 @@
     "mount": "C",
     "sensor_coverage": "1/2\"",
     "price_usd": 220,
-    "notes": "Сверхширокоугольный 4 мм.",
-    "source": "https://www.computar-global.com/product/mp2/"
+    "notes": "Сверхширокоугольный 4 мм. Модель не найдена в официальном списке Computar MP2; в основной подбор не входит.",
+    "source": "https://www.computar-global.com/product/mp2/",
+    "verified": false
   },
   {
     "model": "Computar M0614-MP2",
@@ -16,8 +17,9 @@
     "mount": "C",
     "sensor_coverage": "1/2\"",
     "price_usd": 200,
-    "notes": "Широкоугольный 6 мм.",
-    "source": "https://www.computar-global.com/product/mp2/"
+    "notes": "Широкоугольный 6 мм. Модель не найдена в официальном списке Computar MP2; в основной подбор не входит.",
+    "source": "https://www.computar-global.com/product/mp2/",
+    "verified": false
   },
   {
     "model": "Computar M0814-MP2",
@@ -74,8 +76,9 @@
     "mount": "C",
     "sensor_coverage": "2/3\"",
     "price_usd": 200,
-    "notes": "35 мм.",
-    "source": "https://www.computar-global.com/product/mp2/"
+    "notes": "35 мм. В актуальном каталоге Computar указана M3514-MP, а не M3514-MP2; в основной подбор не входит.",
+    "source": "https://www.computar-global.com/product/mp2/",
+    "verified": false
   },
   {
     "model": "Computar M5028-MP2",
@@ -84,8 +87,9 @@
     "mount": "C",
     "sensor_coverage": "2/3\"",
     "price_usd": 220,
-    "notes": "50 мм.",
-    "source": "https://www.computar-global.com/product/mp2/"
+    "notes": "50 мм. В актуальном каталоге Computar указана M5018-MP2, а не M5028-MP2; в основной подбор не входит.",
+    "source": "https://www.computar-global.com/product/mp2/",
+    "verified": false
   },
   {
     "model": "Computar M7528-MP2",
@@ -94,8 +98,9 @@
     "mount": "C",
     "sensor_coverage": "2/3\"",
     "price_usd": 280,
-    "notes": "75 мм.",
-    "source": "https://www.computar-global.com/product/mp2/"
+    "notes": "75 мм. В актуальном каталоге Computar указана M7528-MP, а не M7528-MP2; в основной подбор не входит.",
+    "source": "https://www.computar-global.com/product/mp2/",
+    "verified": false
   },
   {
     "model": "Computar M0824-MPW2",
@@ -105,7 +110,9 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 300,
     "notes": "8 мм для 1\". Покрытие 2/3\" по каталогу Computar MPW2.",
-    "source": "https://www.computar-global.com/"
+    "source": "https://www.computar-global.com/",
+    "length_mm": 45.71,
+    "diameter_mm": 32.0
   },
   {
     "model": "Computar M1224-MPW2",
@@ -115,7 +122,9 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 320,
     "notes": "12 мм для 1\". Покрытие 2/3\" по каталогу Computar MPW2.",
-    "source": "https://www.computar-global.com/"
+    "source": "https://www.computar.fr/_bibli/catalogue/266/docs/m1224-mpw2-specifications.pdf",
+    "length_mm": 42.68,
+    "diameter_mm": 29.0
   },
   {
     "model": "Computar M1624-MPW2",
@@ -124,8 +133,9 @@
     "mount": "C",
     "sensor_coverage": "2/3\"",
     "price_usd": 350,
-    "notes": "16 мм для 1\". Покрытие 2/3\" по каталогу Computar MPW2.",
-    "source": "https://www.computar-global.com/"
+    "notes": "16 мм для 1\". Покрытие 2/3\" по каталогу Computar MPW2. В каталоге Computar MPW2 указаны M1620-MPW2 и M2518-MPW2; модель M1624-MPW2 не подтверждена.",
+    "source": "https://www.computar-global.com/",
+    "verified": false
   },
   {
     "model": "Computar M2528-MPW2",
@@ -134,8 +144,9 @@
     "mount": "C",
     "sensor_coverage": "2/3\"",
     "price_usd": 380,
-    "notes": "25 мм для 1\". Покрытие 2/3\" по каталогу Computar MPW2.",
-    "source": "https://www.computar-global.com/"
+    "notes": "25 мм для 1\". Покрытие 2/3\" по каталогу Computar MPW2. В каталоге Computar MPW2 указаны M1620-MPW2 и M2518-MPW2; модель M2528-MPW2 не подтверждена.",
+    "source": "https://www.computar-global.com/",
+    "verified": false
   },
   {
     "model": "Computar T0412CS",
@@ -362,8 +373,9 @@
     "mount": "C",
     "sensor_coverage": "4/3\"",
     "price_usd": 800,
-    "notes": "8 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE.",
-    "source": "https://schneiderkreuznach.com/"
+    "notes": "8 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE. Актуальная линейка Xenon-Diamond — линейные объективы V-mount; C-mount 8 мм не подтверждён.",
+    "source": "https://schneiderkreuznach.com/",
+    "verified": false
   },
   {
     "model": "Schneider Xenon-Diamond 12mm",
@@ -372,8 +384,9 @@
     "mount": "C",
     "sensor_coverage": "4/3\"",
     "price_usd": 850,
-    "notes": "12 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE.",
-    "source": "https://schneiderkreuznach.com/"
+    "notes": "12 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE. Актуальная линейка Xenon-Diamond — линейные объективы V-mount; C-mount 12 мм не подтверждён.",
+    "source": "https://schneiderkreuznach.com/",
+    "verified": false
   },
   {
     "model": "Schneider Xenon-Diamond 16mm",
@@ -382,8 +395,9 @@
     "mount": "C",
     "sensor_coverage": "4/3\"",
     "price_usd": 900,
-    "notes": "16 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE.",
-    "source": "https://schneiderkreuznach.com/"
+    "notes": "16 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE. Актуальная линейка Xenon-Diamond — линейные объективы V-mount; C-mount 16 мм не подтверждён.",
+    "source": "https://schneiderkreuznach.com/",
+    "verified": false
   },
   {
     "model": "Schneider Xenon-Diamond 25mm",
@@ -392,8 +406,9 @@
     "mount": "C",
     "sensor_coverage": "4/3\"",
     "price_usd": 950,
-    "notes": "25 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE.",
-    "source": "https://schneiderkreuznach.com/"
+    "notes": "25 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE. Актуальная линейка Xenon-Diamond — линейные объективы V-mount; C-mount 25 мм не подтверждён.",
+    "source": "https://schneiderkreuznach.com/",
+    "verified": false
   },
   {
     "model": "Schneider Xenon-Diamond 35mm",
@@ -402,8 +417,9 @@
     "mount": "C",
     "sensor_coverage": "4/3\"",
     "price_usd": 1000,
-    "notes": "35 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE.",
-    "source": "https://schneiderkreuznach.com/"
+    "notes": "35 мм для 4/3\". Имя в каталоге историческое; актуальная линейка Schneider для C-mount — TOURMALINE. Актуальная линейка Xenon-Diamond — линейные объективы V-mount; C-mount 35 мм не подтверждён.",
+    "source": "https://schneiderkreuznach.com/",
+    "verified": false
   },
   {
     "model": "Kowa LM12XC",
@@ -518,41 +534,47 @@
   {
     "model": "Opto TC23009",
     "type": "telecentric",
-    "magnification": 0.243,
-    "working_distance_mm": 65.3,
-    "focal_length_mm": 0,
-    "max_aperture": 8.0,
-    "mount": "C",
-    "sensor_coverage": "2/3\"",
-    "price_usd": 1650,
-    "notes": "Телецентрик 0.243x, поле около 36 мм на 2/3\". Цена ориентировочная.",
-    "source": "https://www.opto-engineering.com/"
-  },
-  {
-    "model": "Opto TC23016",
-    "type": "telecentric",
-    "magnification": 0.128,
-    "working_distance_mm": 110.5,
-    "focal_length_mm": 0,
-    "max_aperture": 10.0,
-    "mount": "C",
-    "sensor_coverage": "2/3\"",
-    "price_usd": 1890,
-    "notes": "Телецентрик 0.128x, поле около 69 мм на 2/3\". Цена ориентировочная.",
-    "source": "https://www.opto-engineering.com/"
-  },
-  {
-    "model": "Opto TC23024",
-    "type": "telecentric",
-    "magnification": 0.08,
-    "working_distance_mm": 176.0,
+    "magnification": 1.0,
+    "working_distance_mm": 62.2,
     "focal_length_mm": 0,
     "max_aperture": 11.0,
     "mount": "C",
     "sensor_coverage": "2/3\"",
+    "price_usd": 1650,
+    "notes": "Телецентрик 1.000x, поле 8.5 мм на 2/3\". WD 62.2 мм. Цена ориентировочная.",
+    "source": "https://www.opto-e.com/en/products/tc-series/TC23009",
+    "length_mm": 65.0,
+    "diameter_mm": 28.0
+  },
+  {
+    "model": "Opto TC23016",
+    "type": "telecentric",
+    "magnification": 0.528,
+    "working_distance_mm": 43.1,
+    "focal_length_mm": 0,
+    "max_aperture": 8.0,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
+    "price_usd": 1890,
+    "notes": "Телецентрик 0.528x, поле 16.1 мм на 2/3\". WD 43.1 мм. Цена ориентировочная.",
+    "source": "https://www.opto-e.com/repository/TC%20series/Datasheets/TC23016_EN_v02.pdf",
+    "length_mm": 112.7,
+    "diameter_mm": 37.7
+  },
+  {
+    "model": "Opto TC23024",
+    "type": "telecentric",
+    "magnification": 0.35,
+    "working_distance_mm": 67.2,
+    "focal_length_mm": 0,
+    "max_aperture": 8.0,
+    "mount": "C",
+    "sensor_coverage": "2/3\"",
     "price_usd": 2150,
-    "notes": "Телецентрик 0.080x, поле около 110 мм на 2/3\". Цена ориентировочная.",
-    "source": "https://www.opto-engineering.com/"
+    "notes": "Телецентрик 0.350x, поле 24.3 мм на 2/3\". WD 67.2 мм. Цена ориентировочная.",
+    "source": "https://www.opto-e.com/en/products/tc-series/TC23024",
+    "length_mm": 137.5,
+    "diameter_mm": 44.0
   },
   {
     "model": "Fujinon HF12.5HA-1S",
@@ -562,7 +584,9 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 390,
     "notes": "12.5 мм, 2/3\". Цена ориентировочная.",
-    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/hf-ha-1s-series"
+    "source": "https://www.fujifilm.com/us/en/business/optical-devices/mvlens/hf-ha-1s-series",
+    "length_mm": 29.5,
+    "diameter_mm": 29.5
   },
   {
     "model": "Schneider TOURMALINE 2.0/20 C",
@@ -596,7 +620,9 @@
     "sensor_coverage": "1\"",
     "price_usd": 340,
     "notes": "16 мм для 1\". Цена ориентировочная.",
-    "source": "https://www.computar-global.com/"
+    "source": "http://www.computar.net/pdf/V1614-MP.pdf",
+    "length_mm": 48.5,
+    "diameter_mm": 43.0
   },
   {
     "model": "Computar V2514-MP",
@@ -606,7 +632,9 @@
     "sensor_coverage": "1\"",
     "price_usd": 360,
     "notes": "25 мм для 1\". Цена ориентировочная.",
-    "source": "https://www.computar-global.com/"
+    "source": "http://www.computar.net/pdf/V2514-MP.pdf",
+    "length_mm": 43.0,
+    "diameter_mm": 43.0
   },
   {
     "model": "Computar V5014-MP",
@@ -616,7 +644,9 @@
     "sensor_coverage": "1\"",
     "price_usd": 390,
     "notes": "50 мм для 1\". Цена ориентировочная.",
-    "source": "https://www.computar-global.com/"
+    "source": "http://www.computar.net/pdf/V5014-MP.pdf",
+    "length_mm": 48.0,
+    "diameter_mm": 47.5
   },
   {
     "model": "Computar V1628-MPY",
@@ -674,9 +704,10 @@
     "sensor_coverage": "2/3\"",
     "price_usd": 268,
     "notes": "100 мм C-mount, покрытие 2/3\" по даташиту Kowa. Цена по каталогу Kowa.",
-    "source": "https://www.kowavision.com/products/lm100jc1ms",
+    "source": "https://optical.kowa-opt.co.jp/lens/products/lm100jc1ms/",
     "min_working_distance_mm": 2000,
-    "length_mm": 70
+    "length_mm": 70.0,
+    "diameter_mm": 42.0
   },
   {
     "model": "Kowa LM100FC24M",

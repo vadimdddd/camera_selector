@@ -31,7 +31,7 @@ from camera_selector.calc import (
 )
 from camera_selector.catalogs import (
     AVAILABLE_LENS_MOUNTS, CAMERA_CATALOG, CAMERA_DATABASE, CATALOG_META,
-    HOUSING_DATABASE, LENS_DATABASE, LIGHTING_DATABASE, SENSOR_WIDTH_MM,
+    HOUSING_DATABASE, LENS_CATALOG, LENS_DATABASE, LIGHTING_DATABASE, SENSOR_WIDTH_MM,
 )
 from camera_selector.cli import _requirements_from_dict, main
 from camera_selector.export import _pdf_font_path, export_to_pdf

@@ -122,7 +122,9 @@ def test_catalogs_loaded_from_json():
     assert len(cc.CAMERA_CATALOG) >= 150
     assert len(cc.CAMERA_DATABASE) >= 70
     assert len(cc.CAMERA_DATABASE) < len(cc.CAMERA_CATALOG)
-    assert len(cc.LENS_DATABASE) >= 60
+    assert len(cc.LENS_CATALOG) >= 60
+    assert len(cc.LENS_DATABASE) >= 50
+    assert len(cc.LENS_DATABASE) < len(cc.LENS_CATALOG)
     assert len(cc.LIGHTING_DATABASE) >= 20
     huaray = [c for c in cc.CAMERA_DATABASE if c["vendor"] == "Huaray"]
     assert huaray
@@ -276,7 +278,7 @@ def test_tilt_selects_telecentric_when_fov_fits():
         fov_height_mm=15,
         defect_size_mm=0.1,
         camera_tilt_deg=15,
-        working_distance_mm=110,
+        working_distance_mm=67,
     )
     rec = cc.select_camera_system(req)
     assert rec.variants
@@ -354,6 +356,7 @@ def test_min_ip_filters_catalog():
         )
         if lens.get("diameter_mm"):
             assert float(lens["diameter_mm"]) <= float(housing["max_lens_diameter_mm"]) + 1e-6
+        assert lens.get("length_mm") and lens.get("diameter_mm")
         if lens.get("length_mm"):
             max_len = housing.get("max_lens_length_with_rings_mm") or housing.get("max_lens_length_mm")
             assert float(lens["length_mm"]) <= float(max_len) + 1e-6
@@ -452,7 +455,7 @@ def test_min_ip_40_keeps_confirmed_hikrobot_usb():
 
 
 def test_catalog_sources_and_verified_date():
-    assert cc.CATALOG_META["verified_on"] == "2026-12-20"
+    assert cc.CATALOG_META["verified_on"] == "2026-12-21"
     assert cc.CATALOG_META.get("sources")
     assert any(cam.get("source") for cam in cc.CAMERA_DATABASE)
     assert any(light.get("strobe") and light.get("lighting_type") == "Кольцевое белое" for light in cc.LIGHTING_DATABASE)
@@ -496,6 +499,15 @@ def test_catalog_sources_and_verified_date():
     assert mer2["source"] == "https://en.daheng-imaging.com/show-104-1904-1.html"
     a5031 = next(cam for cam in cc.CAMERA_DATABASE if cam["model"] == "A5031MG300E")
     assert a5031["source"] == "https://www.irayple.com/en/productDetail/554"
+    assert all(lens["model"] != "Computar M0414-MP2" for lens in cc.LENS_DATABASE)
+    assert any(lens["model"] == "Computar M0414-MP2" for lens in cc.LENS_CATALOG)
+    assert all(lens["model"] != "Schneider Xenon-Diamond 8mm" for lens in cc.LENS_DATABASE)
+    tc = next(lens for lens in cc.LENS_DATABASE if lens["model"] == "Opto TC23009")
+    assert tc["magnification"] == 1.0
+    assert tc["working_distance_mm"] == 62.2
+    hf = next(lens for lens in cc.LENS_DATABASE if lens["model"] == "Fujinon HF12.5HA-1S")
+    assert hf["diameter_mm"] == 29.5
+    assert hf["length_mm"] == 29.5
     assert "M12" not in cc.AVAILABLE_LENS_MOUNTS
     assert "M58" not in cc.AVAILABLE_LENS_MOUNTS
     assert cc.HOUSING_DATABASE

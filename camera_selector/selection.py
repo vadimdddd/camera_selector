@@ -240,8 +240,8 @@ def lens_fits_required_housing(lens, camera, min_ip_rating) -> bool:
         return True
     if not lens:
         return bool(housings_for_camera(camera, min_ip_rating))
-    if not lens.get("length_mm") and not lens.get("diameter_mm"):
-        return bool(housings_for_camera(camera, min_ip_rating))
+    if not lens.get("length_mm") or not lens.get("diameter_mm"):
+        return False
     return bool(housings_for_camera(camera, min_ip_rating, lens))
 
 
