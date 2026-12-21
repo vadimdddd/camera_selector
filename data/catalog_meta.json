@@ -1,7 +1,7 @@
 {
   "verified_on": "2026-12-20",
-  "note": "Цены каталога указаны в USD. IP обновлён только там, где рейтинг есть в даташите. Неподтверждённые модели BOP-*, часть Hikrobot и модели Daheng, которых нет в текущих официальных списках, в основной подбор не входят.",
-  "ip_policy": "Basler ace/ace 2: IP30. Hikrobot CA/CE: IP30. Hikrobot USB CU/CS: IP40. Hikrobot GigE CS с даташитом: IP40. Hikrobot GigE CU: IP30. Hikrobot MV-CL042: IP40. Hikrobot CH: IP40 только у моделей с даташитом; MV-CH089-10UM остаётся IP30. Daheng и Huaray: официальный IP не подтверждён, оставлено консервативное IP30. Bopixel: публичный каталог не найден, модели скрыты из основного подбора. IP67 достигается только подтверждённым кожухом Basler или VA Imaging.",
+  "note": "Цены каталога указаны в USD. IP обновлён только там, где рейтинг есть в даташите. Неподтверждённые модели BOP-*, часть Hikrobot и модели Daheng, которых нет в текущих официальных списках, в основной подбор не входят. У Daheng и Huaray официальный IP не опубликован, оставлено консервативное IP30.",
+  "ip_policy": "Basler ace/ace 2: IP30. Hikrobot CA/CE: IP30. Hikrobot USB CU/CS: IP40. Hikrobot GigE CS с даташитом: IP40. Hikrobot GigE CU: IP30. Hikrobot MV-CL042: IP40. Hikrobot CH: IP40 только у моделей с даташитом; MV-CH089 остаётся IP30. Daheng и Huaray: официальный IP не подтверждён, оставлено консервативное IP30. Bopixel: публичный каталог не найден, модели скрыты из основного подбора. IP67 достигается только подтверждённым кожухом Basler или VA Imaging. Если габариты объектива известны и он не входит в кожух, комплект отбрасывается.",
   "sources": {
     "cameras": [
       "https://docs.baslerweb.com/",
@@ -18,8 +18,11 @@
       "https://www.kowa-lenses.com/"
     ],
     "lighting": [
-      "https://www.ccs-grp.com/",
-      "https://www.ccs-grp.com/products/model/3311"
+      "https://www.ccs-grp.com/products/series/1",
+      "https://www.ccs-grp.com/products/series/220",
+      "https://www.ccs-grp.com/products/model/3311",
+      "https://www.advancedillumination.com/",
+      "https://smartvisionlights.com/"
     ],
     "housings": [
       "https://www.baslerweb.com/en-us/shop/camera-housing-ace-gige/",

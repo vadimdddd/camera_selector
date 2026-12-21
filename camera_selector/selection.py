@@ -233,9 +233,22 @@ def check_camera_interface_notes(camera: dict, server_distance_m: float) -> list
     return notes
 
 
+def lens_fits_required_housing(lens, camera, min_ip_rating) -> bool:
+    if not min_ip_rating or not camera:
+        return True
+    if parse_ip_rating(camera.get("ip_rating")) >= min_ip_rating:
+        return True
+    if not lens:
+        return bool(housings_for_camera(camera, min_ip_rating))
+    if not lens.get("length_mm") and not lens.get("diameter_mm"):
+        return bool(housings_for_camera(camera, min_ip_rating))
+    return bool(housings_for_camera(camera, min_ip_rating, lens))
+
+
 def select_telecentric_lens(budget_usd, preferred_mount, sensor_width_mm,
                             sensor_height_mm, required_fov_width_mm,
-                            required_fov_height_mm, working_distance_mm):
+                            required_fov_height_mm, working_distance_mm,
+                            camera=None, min_ip_rating=0):
     candidates = []
     for lens in LENS_DATABASE:
         if lens.get("type") != "telecentric":
@@ -245,6 +258,8 @@ def select_telecentric_lens(budget_usd, preferred_mount, sensor_width_mm,
         if lens.get("price_usd", 0) > budget_usd:
             continue
         if not lens_covers_sensor(lens, sensor_width_mm, sensor_height_mm):
+            continue
+        if not lens_fits_required_housing(lens, camera, min_ip_rating):
             continue
         magnification = float(lens.get("magnification") or 0)
         if magnification <= 0:
@@ -275,7 +290,9 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
                                sensor_height_mm=None,
                                camera_resolution=None,
                                required_pixels=None,
-                               scan_mode="area"):
+                               scan_mode="area",
+                               camera=None,
+                               min_ip_rating=0):
     sensor_width = sensor_width_mm or SENSOR_WIDTH_MM.get(sensor_format, 6.4)
     sensor_height = sensor_height_mm or (sensor_width * SENSOR_HEIGHT_RATIO)
     candidates = []
@@ -293,6 +310,8 @@ def select_lens_from_database(focal_length_target_mm, budget_usd,
         if working_distance_mm and min_wd and working_distance_mm + 1e-6 < min_wd:
             continue
         if lens['price_usd'] > budget_usd:
+            continue
+        if not lens_fits_required_housing(lens, camera, min_ip_rating):
             continue
 
         fov_w_mm = None
@@ -1002,6 +1021,8 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
                 lens_budget, preferred_mount, sensor_width_mm, sensor_height_mm,
                 work_fov_w, work_fov_h if scan_mode != 'line' else None,
                 req.working_distance_mm,
+                camera=camera,
+                min_ip_rating=req.min_ip_rating,
             )
         if telecentric:
             lens = telecentric
@@ -1020,6 +1041,8 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
                 camera_resolution=oriented_res,
                 required_pixels=(select_w, select_h),
                 scan_mode=scan_mode,
+                camera=camera,
+                min_ip_rating=req.min_ip_rating,
             )
 
         if lens is None:
@@ -1248,6 +1271,19 @@ def select_camera_system(req: CustomerRequirements, _split_boost: int = 0) -> Ca
         if skipped_vignette:
             warnings.append(
                 f"{skipped_vignette} комплектов отброшены: объектив не закрывает сенсор."
+            )
+        if (
+            not variants
+            and req.defect_size_mm <= 0.05
+            and req.working_distance_mm >= 800
+            and scan_mode != "line"
+        ):
+            warnings.append(
+                "Для дефекта 0.05 мм на 800 мм нужен C-объектив около 150 мм "
+                "с покрытием 1\" и рабочей дистанцией до 800 мм. "
+                "В каталоге такого объектива нет: 100 мм даёт слишком широкое поле, "
+                "а найденные 150 мм имеют слишком большую минимальную дистанцию "
+                "или не закрывают сенсор 1\"."
             )
 
     # Перспектива

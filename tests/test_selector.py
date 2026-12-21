@@ -346,6 +346,33 @@ def test_min_ip_filters_catalog():
             if f"{item['vendor']} {item['model']}" == variant.camera_model
         )
         assert cc.parse_ip_rating(camera.get("ip_rating")) < 67
+        assert "TOURMALINE 2.0/20" not in variant.lens_model
+        lens = next(item for item in cc.LENS_DATABASE if item["model"] in variant.lens_model)
+        housing = next(
+            item for item in cc.HOUSING_DATABASE
+            if f"{item['vendor']} {item['model']}" == variant.housing_model
+        )
+        if lens.get("diameter_mm"):
+            assert float(lens["diameter_mm"]) <= float(housing["max_lens_diameter_mm"]) + 1e-6
+        if lens.get("length_mm"):
+            max_len = housing.get("max_lens_length_with_rings_mm") or housing.get("max_lens_length_mm")
+            assert float(lens["length_mm"]) <= float(max_len) + 1e-6
+
+
+def test_tiny_defect_800mm_explains_missing_long_lens():
+    rec = cc.select_camera_system(make_req(defect_size_mm=0.05, working_distance_mm=800))
+    if rec.variants:
+        for variant in rec.variants:
+            oriented = (variant.resolution[1], variant.resolution[0]) if variant.rotated else variant.resolution
+            pixels_w, pixels_h = cc.pixels_on_required_field(
+                oriented[0], oriented[1],
+                variant.actual_fov_width_mm, variant.actual_fov_height_mm,
+                500, 300,
+            )
+            assert pixels_w + 1e-6 >= rec.required_width_px
+            assert pixels_h + 1e-6 >= rec.required_height_px
+    else:
+        assert any("150 мм" in warning for warning in rec.warnings)
 
 
 def test_mirror_large_fov_keeps_diffuse_light():
@@ -449,6 +476,26 @@ def test_catalog_sources_and_verified_date():
     assert all(cam["model"] != "MER2-503-23U3M" for cam in cc.CAMERA_DATABASE)
     assert any(cam["model"] == "MER2-503-23U3M" for cam in cc.CAMERA_CATALOG)
     assert any(lens["model"] == "Kowa LM100FC24M" for lens in cc.LENS_DATABASE)
+    mp2 = next(lens for lens in cc.LENS_DATABASE if lens["model"] == "Computar M0814-MP2")
+    assert mp2["length_mm"] == 28.2
+    assert mp2["diameter_mm"] == 33.5
+    tourmaline = next(lens for lens in cc.LENS_DATABASE if lens["model"] == "Schneider TOURMALINE 2.0/20 C")
+    assert tourmaline["diameter_mm"] == 48.0
+    assert tourmaline["length_mm"] == 62.9
+    ldr2 = next(light for light in cc.LIGHTING_DATABASE if light["model"] == "LDR2-100-W")
+    assert ldr2["source"] == "https://www.ccs-grp.com/products/series/1"
+    pd3 = next(light for light in cc.LIGHTING_DATABASE if light["model"] == "PD3-5024-4-PI")
+    assert pd3["source"] == "https://www.ccs-grp.com/products/model/3311"
+    lnsp = next(light for light in cc.LIGHTING_DATABASE if light["model"] == "LNSP-300-W")
+    assert lnsp["source"] == "https://www.ccs-grp.com/products/series/220"
+    daheng = [cam for cam in cc.CAMERA_DATABASE if cam["vendor"] == "Daheng Imaging"]
+    huaray = [cam for cam in cc.CAMERA_DATABASE if cam["vendor"] == "Huaray"]
+    assert daheng and huaray
+    assert all(cam["ip_rating"] == "IP30" for cam in daheng + huaray)
+    mer2 = next(cam for cam in cc.CAMERA_DATABASE if cam["model"] == "MER2-503-23GM")
+    assert mer2["source"] == "https://en.daheng-imaging.com/show-104-1904-1.html"
+    a5031 = next(cam for cam in cc.CAMERA_DATABASE if cam["model"] == "A5031MG300E")
+    assert a5031["source"] == "https://www.irayple.com/en/productDetail/554"
     assert "M12" not in cc.AVAILABLE_LENS_MOUNTS
     assert "M58" not in cc.AVAILABLE_LENS_MOUNTS
     assert cc.HOUSING_DATABASE
