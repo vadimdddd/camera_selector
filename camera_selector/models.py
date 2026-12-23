@@ -141,6 +141,8 @@ class CameraVariant:
     housing_price_usd: float = 0.0
     station_ip_rating: str = ""
     warnings: list = field(default_factory=list)
+    fit_status: str = "камера полностью подходит под задачу"
+    limitations: list = field(default_factory=list)
 
 
 @dataclass
@@ -172,5 +174,10 @@ class CameraRecommendation:
     strobe_peak_available_w: float = 0.0
     compatibility_notes: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
+    skip_notes: dict = field(default_factory=dict)
+    lighting_model: str = ""
+    lighting_price_usd: float = 0.0
+    lighting_power_w: float = 0.0
+    comparison_kits: list = field(default_factory=list)
 
 

@@ -12,7 +12,9 @@ from .models import (
     BudgetLevel, Contrast, CustomerRequirements, DefectType, LensMount, Material,
     Reflectivity,
 )
-from .report import format_recommendation_text
+from .report import (
+    build_comparison_rows, comparison_table_data, format_recommendation_text,
+)
 from .selection import (
     camera_can_meet_ip, lens_covers_sensor, light_covers_fov, parse_ip_rating,
     pixels_on_required_field, plan_fov_split, select_camera_options,

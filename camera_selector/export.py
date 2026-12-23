@@ -11,6 +11,7 @@ except ImportError:
     print("ВНИМАНИЕ: fpdf2 не установлена. PDF не будет создан.")
 
 from .catalogs import DATA_DIR
+from .report import COMPARISON_HEADERS, comparison_table_data, format_catalog_price
 
 # ==============================================================================
 # РАЗДЕЛ 10: ЭКСПОРТ PDF
@@ -89,8 +90,16 @@ def export_to_pdf(rec, req, filename="camera_recommendation.pdf",
         lighting_items.append(f"Светильников: {rec.lighting_count}")
     section("Свет", lighting_items)
 
-    for i, v in enumerate(rec.variants[:5]):
-        price = f"${v.total_price_usd:.0f}"
+    comparison_rows = comparison_table_data(rec, req)
+    comparison_items = [" | ".join(COMPARISON_HEADERS)]
+    for row in comparison_rows:
+        comparison_items.append(" | ".join(str(cell) for cell in row))
+    if comparison_rows:
+        section("Сравнение похожих камер", comparison_items)
+
+    shown_variants = list(rec.comparison_kits or rec.variants)
+    for i, v in enumerate(shown_variants):
+        price = format_catalog_price(v.total_price_usd, rec.catalog_verified_on)
         section(f"Вариант {i+1}", [
             f"Камера: {v.camera_model}",
             f"Объектив: {v.lens_model}",
@@ -98,6 +107,8 @@ def export_to_pdf(rec, req, filename="camera_recommendation.pdf",
             f"Свет: {v.lighting_model}",
             f"FOV: {v.actual_fov_width_mm}x{v.actual_fov_height_mm} мм",
             *( [f"Кожух: {v.housing_model}, IP {v.station_ip_rating}"] if v.housing_model else [] ),
+            f"Соответствие: {v.fit_status}",
+            *( [f"Ограничения: {'; '.join(v.limitations)}"] if v.limitations else [] ),
             f"Итого: {price}",
         ])
 
@@ -141,7 +152,13 @@ def export_to_csv(rec, req, filename="camera_recommendation.csv"):
     for warning in rec.warnings:
         rows.append(["Предупреждение", warning, ""])
 
-    for i, v in enumerate(rec.variants):
+    rows.append(["--- СРАВНЕНИЕ КАМЕР ---", "", ""])
+    rows.append(COMPARISON_HEADERS)
+    for row in comparison_table_data(rec, req):
+        rows.append(row)
+
+    shown_variants = list(rec.comparison_kits or rec.variants)
+    for i, v in enumerate(shown_variants):
         rows.append([f"--- ВАРИАНТ {i+1} ---", "", ""])
         rows.append(["Камера", v.camera_model, ""])
         rows.append(["Спектр", v.spectrum, ""])
@@ -156,7 +173,10 @@ def export_to_csv(rec, req, filename="camera_recommendation.csv"):
             rows.append(["Кожух", v.housing_model, ""])
             rows.append(["IP станции", v.station_ip_rating, ""])
         rows.append(["Камер в комплекте", v.num_cameras, "шт"])
-        rows.append(["Итого", v.total_price_usd, "USD"])
+        rows.append(["Соответствие", v.fit_status, ""])
+        if v.limitations:
+            rows.append(["Ограничения", "; ".join(v.limitations), ""])
+        rows.append(["Итого", format_catalog_price(v.total_price_usd, rec.catalog_verified_on), "USD"])
         for warning in v.warnings:
             rows.append(["Предупреждение варианта", warning, ""])
 

@@ -105,6 +105,40 @@ def test_report_shows_kit_fields():
     assert first.lens_model.split(" (")[0] in text
     assert "4000×2400" in text
     assert "запас" in text
+    assert "СРАВНЕНИЕ" in text
+    assert "КОМПЛЕКТОВ" in text
+    assert "камера полностью подходит под задачу" in text
+
+
+def test_comparison_table_shows_all_assembled_kits():
+    req = make_req()
+    rec = cc.select_camera_system(req)
+    rows = cc.build_comparison_rows(rec, req)
+    text = cc.format_recommendation_text(rec, req)
+    area_cameras = [cam for cam in cc.CAMERA_DATABASE if cam.get("type") != "line"]
+    assert len(rows) == len(area_cameras)
+    assert len(rec.comparison_kits) == len(area_cameras)
+    assert len({row["camera_model"] for row in rows}) == len(rows)
+    assert any(row["status"] == "камера полностью подходит под задачу" for row in rows)
+    assert any(row["status"] == "камера подходит под задачу с ограничениями" for row in rows)
+    assert all(row["price"].startswith("$") for row in rows)
+    assert all("актуально на 2026-12-21" in row["price"] for row in rows)
+    assert all(row["lens"] for row in rows)
+    assert "камера полностью подходит под задачу" in text
+    table = cc.comparison_table_data(rec, req)
+    assert len(table) == len(rows)
+    assert table[0][1] == rows[0]["camera_model"]
+    assert table[0][10].startswith("$")
+
+
+def test_comparison_table_keeps_all_fitting_kits():
+    req = make_req(fov_width_mm=200, fov_height_mm=150, working_distance_mm=400)
+    rec = cc.select_camera_system(req)
+    assert len(rec.variants) > 10
+    rows = cc.build_comparison_rows(rec, req)
+    full = [row for row in rows if row["status"] == "камера полностью подходит под задачу"]
+    assert len(full) == len(rec.variants)
+    assert len(rows) > len(rec.variants)
 
 
 def test_area_coverage_is_printed():

@@ -14,7 +14,10 @@ from .models import (
     BudgetLevel, Contrast, CustomerRequirements, DefectType, LensMount, Material,
     Reflectivity,
 )
-from .report import compare_configurations, format_recommendation_text, visualize_recommendation
+from .report import (
+    COMPARISON_HEADERS, compare_configurations, comparison_table_data,
+    format_recommendation_text, visualize_recommendation,
+)
 from .selection import select_camera_system
 
 # ==============================================================================
@@ -78,6 +81,7 @@ def build_gradio_interface():
             export_pdf, export_csv, export_plots = bool(args[28]), bool(args[29]), bool(args[30])
             rec = select_camera_system(req)
             text = format_recommendation_text(rec, req)
+            table = comparison_table_data(rec, req)
             pdf_path = csv_path = plot_path = None
             if export_pdf or export_csv or export_plots:
                 OUTPUT_DIR.mkdir(exist_ok=True)
@@ -91,10 +95,10 @@ def build_gradio_interface():
             if export_csv:
                 csv_path = str(OUTPUT_DIR / "camera_recommendation.csv")
                 export_to_csv(rec, req, filename=csv_path)
-            return text, pdf_path, csv_path, plot_path
+            return table, text, pdf_path, csv_path, plot_path
         except Exception as e:
             import traceback
-            return f"ОШИБКА: {e}\n\n{traceback.format_exc()}", None, None, None
+            return [], f"ОШИБКА: {e}\n\n{traceback.format_exc()}", None, None, None
 
     def compare_ui(compare_file):
         try:
@@ -176,6 +180,12 @@ def build_gradio_interface():
             btn = gr.Button("Рассчитать", variant="primary")
             compare_btn = gr.Button("Сравнить сцены")
         compare_file = gr.File(label="JSON сцен для сравнения", file_types=[".json"])
+        comparison = gr.Dataframe(
+            headers=COMPARISON_HEADERS,
+            label="Сравнение всех комплектов",
+            interactive=False,
+            wrap=True,
+        )
         output = gr.Textbox(label="Результат", lines=60)
         pdf_file = gr.File(label="PDF")
         csv_file = gr.File(label="CSV")
@@ -191,7 +201,7 @@ def build_gradio_interface():
                     task_type, object_speed, shift_ratio, lighting_mode,
                     scan_mode, min_ip, total_area_w, total_area_h, overlap_pct,
                     export_pdf, export_csv, export_plots],
-            outputs=[output, pdf_file, csv_file, plot_file],
+            outputs=[comparison, output, pdf_file, csv_file, plot_file],
         )
         compare_btn.click(fn=compare_ui, inputs=[compare_file], outputs=compare_output)
 

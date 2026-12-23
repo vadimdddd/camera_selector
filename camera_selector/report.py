@@ -11,9 +11,18 @@ try:
 except ImportError:
     MATPLOTLIB_AVAILABLE = False
 
-from .calc import calculate_depth_of_field
+from .calc import (
+    calculate_depth_of_field, check_bandwidth, choose_sensor_rotation, needs_color_camera,
+)
 from .catalogs import CAMERA_DATABASE
-from .selection import select_camera_system
+from .selection import (
+    FIT_FULL, FIT_LIMITED, camera_can_meet_ip, select_camera_system,
+)
+
+COMPARISON_HEADERS = [
+    "#", "Камера", "Разрешение", "FPS", "Интерфейс", "Сенсор",
+    "Объектив", "FOV", "DOF", "Свет", "Цена", "Соответствие", "Ограничения",
+]
 
 # ==============================================================================
 # РАЗДЕЛ 7: ВИЗУАЛИЗАЦИЯ
@@ -64,7 +73,9 @@ def visualize_recommendation(rec, req, filename="recommendation_plots.png"):
         sizes.append(variant.housing_price_usd)
     if sum(sizes) > 0:
         ax3.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
-        ax3.set_title(f'Цена: ${variant.total_price_usd:.0f}')
+        ax3.set_title(
+            f"Цена: {format_catalog_price(variant.total_price_usd, rec.catalog_verified_on)}"
+        )
     else:
         ax3.text(0.5, 0.5, 'Нет данных', ha='center', va='center')
 
@@ -113,7 +124,10 @@ def compare_configurations(configs, names):
         ("Камера", [(mid(c).camera_model[:22] if mid(c) else "—") for c in configs]),
         ("FPS", [str(c.fps_required) for c in configs]),
         ("Свет", ["не нужен" if c.lighting_decision == "not_needed" else "нужен" for c in configs]),
-        ("Итого", [(f"${mid(c).total_price_usd:.0f}" if mid(c) else "—") for c in configs]),
+        ("Итого", [(
+            format_catalog_price(mid(c).total_price_usd, c.catalog_verified_on)
+            if mid(c) else "—"
+        ) for c in configs]),
     ]
 
     for label, values in rows:
@@ -138,13 +152,212 @@ def export_comparison_to_csv(configs, names, filename="comparison.csv"):
         writer.writerow(["Параметр"] + names)
         writer.writerow(["Камера"] + [(mid(c).camera_model if mid(c) else "—") for c in configs])
         writer.writerow(["FPS"] + [str(c.fps_required) for c in configs])
-        writer.writerow(["Итого"] + [(f"${mid(c).total_price_usd:.0f}" if mid(c) else "—") for c in configs])
+        writer.writerow(["Итого"] + [(
+            format_catalog_price(mid(c).total_price_usd, c.catalog_verified_on)
+            if mid(c) else "—"
+        ) for c in configs])
     print(f"Сравнение сохранено: {filename}")
 
 
 # ==============================================================================
 # РАЗДЕЛ 9: ВЫВОД
 # ==============================================================================
+
+def _oriented_resolution(camera, req_w, req_h, allow_rotate=True):
+    res_w, res_h = camera["resolution"]
+    if camera.get("type") == "line" or not allow_rotate:
+        return res_w, res_h, False
+    rotation = choose_sensor_rotation(res_w, res_h, req_w, req_h)
+    if rotation:
+        return res_h, res_w, True
+    return res_w, res_h, False
+
+
+def _camera_meets_task(camera, req, rec) -> bool:
+    req_w, req_h = rec.required_width_px, rec.required_height_px
+    scan_mode = req.scan_mode if req.scan_mode in ("area", "line") else "area"
+    if scan_mode == "line":
+        if camera.get("type") != "line" or camera["resolution"][0] < req_w:
+            return False
+    else:
+        if camera.get("type") == "line":
+            return False
+        if choose_sensor_rotation(camera["resolution"][0], camera["resolution"][1], req_w, req_h) is None:
+            return False
+    if camera["max_fps"] < rec.fps_required:
+        return False
+    if needs_color_camera(req) and camera.get("mono_color") != "Color":
+        return False
+    if (scan_mode == "line" or (req.is_moving and req.line_speed_mm_s > 0)) and camera.get("shutter") != "Global":
+        return False
+    _, _, bandwidth_ok, _ = check_bandwidth(camera, rec.fps_required)
+    if not bandwidth_ok:
+        return False
+    if req.min_ip_rating and not camera_can_meet_ip(camera, req.min_ip_rating):
+        return False
+    return True
+
+
+def _camera_similarity_key(camera, req, rec):
+    req_w = max(rec.required_width_px, 1)
+    req_h = max(rec.required_height_px, 1)
+    scan_mode = req.scan_mode if req.scan_mode in ("area", "line") else "area"
+    oriented_w, oriented_h, _ = _oriented_resolution(
+        camera, req_w, req_h, allow_rotate=(scan_mode != "line")
+    )
+    if scan_mode == "line":
+        res_factor = oriented_w / req_w
+    else:
+        res_factor = min(oriented_w / req_w, oriented_h / req_h)
+    fps_factor = camera["max_fps"] / max(rec.fps_required, 1.0)
+    meets = _camera_meets_task(camera, req, rec)
+    return (
+        0 if meets else 1,
+        abs(res_factor - 1.0),
+        abs(min(fps_factor, 4.0) - 1.0),
+        camera.get("price_usd", 0),
+    )
+
+
+def _kit_similarity_key(variant, rec):
+    req_w = max(rec.required_width_px, 1)
+    req_h = max(rec.required_height_px, 1)
+    res_w, res_h = variant.resolution
+    if variant.rotated:
+        res_w, res_h = res_h, res_w
+    if variant.camera_type == "line":
+        res_factor = res_w / req_w
+    else:
+        res_factor = min(res_w / req_w, res_h / max(req_h, 1))
+    fov_gap = abs(variant.fov_reserve_width_pct) + abs(variant.fov_reserve_height_pct)
+    return (abs(res_factor - 1.0), fov_gap, variant.total_price_usd)
+
+
+def _short_lens_name(lens_model: str) -> str:
+    return (lens_model or "—").split(" (")[0]
+
+
+def format_catalog_price(amount, verified_on="") -> str:
+    """Цена каталога с датой, на которую она записана."""
+    date = verified_on or "2026-12-21"
+    return f"${float(amount):.0f}, актуально на {date}"
+
+
+def _camera_status(camera, rec, req) -> str:
+    model = f"{camera['vendor']} {camera['model']}"
+    if model in rec.skip_notes:
+        return rec.skip_notes[model]
+    req_w, req_h = rec.required_width_px, rec.required_height_px
+    scan_mode = req.scan_mode if req.scan_mode in ("area", "line") else "area"
+    if scan_mode == "line" and camera.get("type") != "line":
+        return "нужна линейная камера"
+    if scan_mode != "line" and camera.get("type") == "line":
+        return "нужна area-камера"
+    if needs_color_camera(req) and camera.get("mono_color") != "Color":
+        return "нужна цветная камера"
+    if (scan_mode == "line" or (req.is_moving and req.line_speed_mm_s > 0)) and camera.get("shutter") != "Global":
+        return "нужен Global Shutter"
+    oriented_w, oriented_h, _ = _oriented_resolution(
+        camera, req_w, req_h, allow_rotate=(scan_mode != "line")
+    )
+    if scan_mode == "line":
+        if oriented_w < req_w:
+            return f"разрешение {oriented_w} px по ширине, нужно {req_w}"
+    elif oriented_w < req_w or oriented_h < req_h:
+        return f"разрешение {oriented_w}×{oriented_h}, нужно {req_w}×{req_h}"
+    if camera["max_fps"] < rec.fps_required:
+        return f"FPS {camera['max_fps']:.0f} ниже требуемых {rec.fps_required:.0f}"
+    _, _, bandwidth_ok, _ = check_bandwidth(camera, rec.fps_required)
+    if not bandwidth_ok:
+        return f"{camera['interface']} не тянет трафик"
+    if req.min_ip_rating and not camera_can_meet_ip(camera, req.min_ip_rating):
+        return f"нет IP{req.min_ip_rating}"
+    return "нет полного комплекта"
+
+
+def _kit_fov_text(variant) -> str:
+    if variant.camera_type == "line":
+        return f"{variant.actual_fov_width_mm:.0f} мм"
+    return f"{variant.actual_fov_width_mm:.0f}×{variant.actual_fov_height_mm:.0f}"
+
+
+def build_comparison_rows(rec, req) -> list:
+    """Все собранные комплекты: сначала полностью подходящие, затем с ограничениями."""
+    kits = list(rec.comparison_kits or rec.variants)
+    rows = []
+    for variant in kits:
+        limitations = list(variant.limitations or [])
+        fit_status = variant.fit_status or (FIT_FULL if not limitations else FIT_LIMITED)
+        rows.append({
+            "camera_model": variant.camera_model,
+            "resolution": f"{variant.resolution[0]}×{variant.resolution[1]}",
+            "fps": f"{variant.fps_max:.0f}",
+            "interface": variant.interface,
+            "sensor": variant.sensor_format,
+            "lens": _short_lens_name(variant.lens_model),
+            "fov": _kit_fov_text(variant),
+            "dof": f"{variant.depth_of_field_mm:.1f}",
+            "light": variant.lighting_model or "—",
+            "price": format_catalog_price(variant.total_price_usd, rec.catalog_verified_on),
+            "status": fit_status,
+            "limitations": "; ".join(limitations) if limitations else "—",
+            "variant": variant,
+        })
+    return rows
+
+
+def comparison_table_data(rec, req) -> list:
+    table = []
+    for index, row in enumerate(build_comparison_rows(rec, req), 1):
+        table.append([
+            index,
+            row["camera_model"],
+            row["resolution"],
+            row["fps"],
+            row["interface"],
+            row["sensor"],
+            row["lens"],
+            row["fov"],
+            row["dof"],
+            row["light"],
+            row["price"],
+            row["status"],
+            row["limitations"],
+        ])
+    return table
+
+
+def format_comparison_table(rec, req) -> str:
+    rows = build_comparison_rows(rec, req)
+    lines = [
+        "",
+        f"СРАВНЕНИЕ {len(rows)} КОМПЛЕКТОВ",
+        "-" * 180,
+        (
+            f"{'#':<3} {'Камера':<32} {'Разрешение':<12} {'FPS':<5} "
+            f"{'Интерф.':<7} {'Сенсор':<7} {'Объектив':<26} {'FOV':<11} "
+            f"{'DOF':<6} {'Цена':<32} {'Соответствие'}"
+        ),
+        "-" * 180,
+    ]
+    if not rows:
+        lines.append("Нет комплектов для сравнения.")
+        return "\n".join(lines)
+    for index, row in enumerate(rows, 1):
+        lines.append(
+            f"{index:<3} {row['camera_model'][:32]:<32} {row['resolution']:<12} {row['fps']:<5} "
+            f"{row['interface']:<7} {row['sensor']:<7} {row['lens'][:26]:<26} {row['fov']:<11} "
+            f"{row['dof']:<6} {row['price']:<32} {row['status']}"
+        )
+        lines.append(f"     Свет: {row['light']} | Ограничения: {row['limitations']}")
+    full = sum(1 for row in rows if row["status"] == FIT_FULL)
+    limited = len(rows) - full
+    lines.append("-" * 180)
+    lines.append(
+        f"Полностью подходят: {full}. С ограничениями: {limited}. Всего комплектов: {len(rows)}."
+    )
+    return "\n".join(lines)
+
 
 def format_recommendation_text(rec, req) -> str:
     lines = []
@@ -183,6 +396,9 @@ def format_recommendation_text(rec, req) -> str:
         lines.append(f"  Дробление FOV: {rec.fov_split_w}×{rec.fov_split_h}")
     if rec.catalog_verified_on:
         lines.append(f"  Каталог сверен: {rec.catalog_verified_on}")
+        lines.append(
+            f"  Цены каталога актуальны на {rec.catalog_verified_on}."
+        )
 
     lines.append(f"\n--- РЕШЕНИЕ О СВЕТЕ ---")
     if rec.lighting_decision == "not_needed":
@@ -209,6 +425,7 @@ def format_recommendation_text(rec, req) -> str:
     lines.append(f"\n{'=' * 100}")
     lines.append(f"ВАРИАНТЫ КОМПЛЕКТОВ ({len(rec.variants)})")
     lines.append(f"{'=' * 100}")
+    lines.append(format_comparison_table(rec, req))
 
     # Если ничего не найдено — подсказки
     if not rec.variants:
@@ -289,10 +506,12 @@ def format_recommendation_text(rec, req) -> str:
         lines.append(f"  • Уменьшить мин. пикселей: --min-pixels "
                      f"{max(2, req.min_pixels_per_defect - 1)}")
 
+    shown_variants = list(rec.variants)
+
     # Определяем группы
-    group1 = [v for v in rec.variants if v.overall_factor <= 1.10]
-    group2 = [v for v in rec.variants if 1.10 < v.overall_factor <= 1.20]
-    group3 = [v for v in rec.variants if v.overall_factor > 1.20]
+    group1 = [v for v in shown_variants if v.overall_factor <= 1.10]
+    group2 = [v for v in shown_variants if 1.10 < v.overall_factor <= 1.20]
+    group3 = [v for v in shown_variants if v.overall_factor > 1.20]
 
     # Сортируем по цене
     group1.sort(key=lambda v: v.total_price_usd)
@@ -313,7 +532,7 @@ def format_recommendation_text(rec, req) -> str:
             f"{'Запас':<8} "
             f"{'Интерфейс':<10} "
             f"{'Трафик':<10} "
-            f"{'Цена':<10} "
+            f"{'Цена':<32} "
             f"{'FOV':<4} "
             f"{'Цвет':<6}"
         )
@@ -333,7 +552,7 @@ def format_recommendation_text(rec, req) -> str:
                 f"×{v.overall_factor:<7.2f} "
                 f"{v.interface:<10} "
                 f"{f'{int(v.bandwidth_mbps)}M':<10} "
-                f"${v.total_price_usd:<9.0f} "
+                f"{format_catalog_price(v.total_price_usd, rec.catalog_verified_on):<32} "
                 f"{fov_ok:<4} "
                 f"{v.spectrum:<6}"
             )
